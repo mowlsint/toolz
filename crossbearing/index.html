@@ -13,7 +13,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <title>CROSSBEARING · MOwlSINT Toolz</title>
@@ -809,9 +809,62 @@ dialog::backdrop{background:#122b3970}
 </style>
 <style>
 #maparea.full-map{position:fixed;inset:0;z-index:2000}
-.observer .fieldrow>label:first-child{flex:0 0 101px}
+:root{color-scheme:light}
+.brandbar select{border:1px solid #49616d;color:#f0f7f8;background:#1a3548;padding:5px 3px;font-size:12px}
+#theme{font-size:16px;line-height:1.25}
+.observer .fieldrow{display:grid;grid-template-columns:minmax(112px,.8fr) minmax(142px,1.25fr)}
 .observer .fieldrow input[type=datetime-local]{font-size:11px}
-@media(max-width:420px){#north{top:78px}}
+.bearing-field{display:flex;gap:4px;align-items:end}
+.bearing-field label{min-width:0;flex:1}
+.bearing-field button{padding:5px 6px;font-size:11px}
+.observer-ranges{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:5px;font-size:11px;font-weight:650;color:#2b5d55;font-variant-numeric:tabular-nums}
+.observer-ranges:empty{display:none}
+.measurement-set{margin:8px 0;padding:0 7px 5px;border:1px solid var(--border);border-radius:6px;min-width:0}
+.measurement-set legend{padding:0 4px;font-size:11px;font-weight:700;color:#355966}
+.measurement-set .fieldgrid{margin-block:3px;align-items:end}
+.measurement-set label{overflow-wrap:anywhere}
+.range-note{font-size:11px;color:var(--muted)}
+.bearing-handle,.reference-pin{box-sizing:border-box;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 1px 5px #173b4f86;cursor:grab}
+.bearing-handle{border:2px solid var(--observer);color:var(--observer);font-size:13px;font-weight:800}
+.bearing-handle span{transform:rotate(var(--bearing-rotation));line-height:1}
+.reference-pin{border:2px solid #865b22;color:#7f521b;background:#fff5dd;font-size:17px;font-weight:800}
+#cancelPick{font-weight:650}
+:root[data-theme=dark]{color-scheme:dark;color:#e2eef1;background:#0e1a24;--panel:#192934;--border:#3e5462;--muted:#aabfc9}
+[data-theme=dark] main,[data-theme=dark] #map{background:#182c3d}
+[data-theme=dark] #sidebar{border-color:var(--border);scrollbar-color:#536f7c transparent}
+[data-theme=dark] .observer,[data-theme=dark] dialog{background:#1f323f;color:#e2eef1;border-color:var(--border)}
+[data-theme=dark] .observer{border-left-color:var(--observer)}
+[data-theme=dark] button:not(.primary,:where(#theme)),[data-theme=dark] select,[data-theme=dark] input,[data-theme=dark] textarea{background:#233846;color:#e2eef1;border-color:#4b6471}
+[data-theme=dark] button:not(.primary):hover{background:#2c4656}
+[data-theme=dark] button[aria-pressed=true]:not(#theme){background:#284e4c;color:#caf5e8;border-color:#5b9487}
+[data-theme=dark] #theme{background:#32635d;border-color:#6aa99d;color:#edfffa}
+[data-theme=dark] .toolstrip button:not(.primary){border-color:transparent;background:transparent}
+[data-theme=dark] .toolstrip button[aria-current=true]{background:#284e4c;color:#caf5e8}
+[data-theme=dark] button.primary{background:#2e756b;border-color:#539a8f}
+[data-theme=dark] button.primary:hover{background:#28695f}
+[data-theme=dark] label,[data-theme=dark] .measurement-set legend{color:#c0d2dc}
+[data-theme=dark] summary,[data-theme=dark] a,[data-theme=dark] .result-kicker,[data-theme=dark] .observer-ranges{color:#9bdccc}
+[data-theme=dark] .lookup,[data-theme=dark] .invalid{color:#ffb3a6}
+[data-theme=dark] #results .warn{color:#ffc887}
+[data-theme=dark] footer,[data-theme=dark] .dialoghead,[data-theme=dark] .tool-result{background:#192b37;color:#dbe9ee;border-color:var(--border)}
+[data-theme=dark] .dialogbody svg.diagram{background:#c5d8d7}
+[data-theme=dark] #north{color:#e1edf2;text-shadow:0 0 4px #17283b,0 0 4px #17283b}
+[data-theme=dark] #pointer,[data-theme=dark] .leaflet-control-attribution,[data-theme=dark] .leaflet-control-scale-line,[data-theme=dark] .leaflet-tooltip{background:#1c303eea;color:#e2eef1;border-color:#718c99}
+[data-theme=dark] .leaflet-control-attribution a{color:#9bdccc!important}
+[data-theme=dark] .leaflet-bar a{background:#233846;color:#e2eef1;border-color:#4b6471}
+[data-theme=dark] .bearing-handle{background:#172b38}
+[data-theme=dark] .reference-pin{background:#342b26;border-color:#e6ac6a;color:#ffd9a7}
+@media(max-width:420px){
+  #north{top:78px}
+  .brandbar{gap:5px}
+  .brandbar h1{font-size:13px;letter-spacing:.06em}
+  .brandbar small{font-size:9px}
+  .brandbar>svg{width:18px;height:18px}
+  .brandbar button{padding:5px 6px;font-size:11px}
+  #theme{font-size:14px}
+}
+@media(max-width:350px){.brandbar .landing{display:none}.observer .fieldrow{grid-template-columns:1fr 1fr}}
+@media print{[data-theme=dark] body{background:#fff;color:#122333;color-scheme:light}}
 </style>
 </head>
 <body>
@@ -821,6 +874,8 @@ dialog::backdrop{background:#122b3970}
     <div><h1>CROSSBEARING</h1><small>Visual Observation &amp; Navigation Toolkit</small></div>
     <span class="brandspace"></span>
     <a class="landing" href="../">Toolz</a>
+    <select id="language" aria-label="Language / Sprache" title="Language / Sprache"><option value="en" lang="en">EN</option><option value="de" lang="de">DE</option></select>
+    <button id="theme" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">◐</button>
     <button id="hideToolbar" type="button" title="Hide toolbar">Hide tools ▴</button>
   </div>
   <nav class="toolstrip" id="toolstrip" aria-label="Navigational calculators"></nav>
@@ -829,7 +884,7 @@ dialog::backdrop{background:#122b3970}
   <aside id="sidebar" aria-labelledby="observationTitle">
     <section>
       <div class="section-head"><h2 id="observationTitle">Observations</h2><button id="hideObservers" type="button">Hide ◀</button></div>
-      <p class="hint">Enter recorded UTC times and true bearings from separate positions.</p>
+      <p class="hint">Enter the observation time in UTC. Use Aim to set the bearing on the map.</p>
       <div id="observers"></div>
       <div class="tool-actions"><button id="addObserver" type="button">＋ Observer</button><button id="demo" type="button">Load example</button></div>
     </section>
@@ -845,6 +900,7 @@ dialog::backdrop{background:#122b3970}
     <div class="maptools">
       <button id="showToolbar" hidden type="button">Tools ▾</button>
       <button id="showObservers" hidden type="button">Observations ▸</button>
+      <button id="cancelPick" hidden type="button">Cancel</button>
       <span class="spacer"></span>
       <div class="mapgroup">
         <select id="layer" aria-label="Basemap"><option value="offline">Offline vector</option><option value="osm">OpenStreetMap</option><option value="topo">Topographic</option><option value="imagery">Aerial / satellite</option></select>
@@ -1917,6 +1973,456 @@ exports.OpenLocationCode = OpenLocationCode;
 </script>
 <script>"use strict";
 
+const german = {
+  "Visual Observation & Navigation Toolkit": "Werkzeuge für Sichtungen und Navigation",
+  "Hide toolbar": "Werkzeugleiste ausblenden",
+  "Hide tools ▴": "Werkzeuge ▴",
+  "Navigational calculators": "Nautische Rechner",
+  "Observations": "Beobachtungen",
+  "Hide ◀": "Ausblenden ◀",
+  "Enter the observation time in UTC. Use Aim to set the bearing on the map.": "Erfasse UTC-Zeit und rechtweisende Peilung je Standort. Mit „Peilen“ wählst du die Richtung auf der Karte.",
+  "＋ Observer": "＋ Beobachter",
+  "Load example": "Beispiel laden",
+  "Crossbearing result": "Kreuzpeilung",
+  "Fit map": "Karte zentrieren",
+  "Analyse observations": "Beobachtungen auswerten",
+  "Requires two complete observations.": "Mindestens zwei vollständige Beobachtungen erforderlich.",
+  "Resize observations panel": "Spaltenbreite ändern",
+  "Observation map": "Beobachtungskarte",
+  "Tools ▾": "Werkzeuge ▾",
+  "Observations ▸": "Beobachtungen ▸",
+  "Cancel": "Abbrechen",
+  "Basemap": "Grundkarte",
+  "Offline vector": "Offline-Vektorkarte",
+  "Topographic": "Topografisch",
+  "Aerial / satellite": "Luftbild / Satellit",
+  "Toggle OpenSeaMap seamarks online": "OpenSeaMap-Seezeichen ein- oder ausblenden",
+  "Seamarks": "Seezeichen",
+  "Toggle coordinate grid": "Koordinatengitter ein- oder ausblenden",
+  "Grid": "Gitter",
+  "Return to German Bight regional view": "Zur Übersicht Deutsche Bucht",
+  "Region": "Region",
+  "Toggle fullscreen": "Vollbild umschalten",
+  "North is up": "Norden ist oben",
+  "Pointer position": "Zeigerposition",
+  "Coordinate display format": "Koordinatenformat",
+  "Import": "Import",
+  "Export": "Export",
+  "Reset": "Zurücksetzen",
+  "Close": "Schließen",
+  "Dark mode": "Dunkelmodus",
+  "Light mode": "Heller Modus",
+  "Zoom in": "Vergrößern",
+  "Zoom out": "Verkleinern",
+  "Online": "Online",
+  "Offline": "Offline",
+  "Regional vector": "Regionale Vektorkarte",
+  "{0} unavailable. Using the offline vector map.": "{0} ist nicht erreichbar. Die Offline-Vektorkarte wird angezeigt.",
+  "OpenSeaMap is unavailable. Embedded seamarks remain visible on the regional vector map.": "OpenSeaMap ist nicht erreichbar. Die regionale Vektorkarte zeigt die eingebetteten Seezeichen.",
+  "Offline vector map is available.": "Die Offline-Vektorkarte ist verfügbar.",
+  "Connection lost. Using the offline vector map.": "Verbindung verloren. Die Offline-Vektorkarte wird angezeigt.",
+  "The regional vector data could not be opened.": "Die regionalen Vektordaten konnten nicht geladen werden.",
+  "Auto": "Automatisch",
+  "Place / address": "Ort / Adresse",
+  "Bearing and position quality": "Genauigkeit von Peilung und Standort",
+  "Bearing uncertainty (±°)": "Peilunsicherheit (±°)",
+  "Position tolerance (±m)": "Standorttoleranz (±m)",
+  "Elevation angle and object range": "Höhenwinkel und Objektentfernung",
+  "Elevation angle (°)": "Höhenwinkel (°)",
+  "Estimated range to observed object (m)": "Geschätzte Objektentfernung (m)",
+  "Elevation uncertainty (±°)": "Winkelunsicherheit (±°)",
+  "Eye height above ground (m)": "Augenhöhe über Grund (m)",
+  "Observer ground elevation AMSL (m)": "Geländehöhe am Standort AMSL (m)",
+  "Reference object and range": "Referenzobjekt und Entfernung",
+  "Reference object": "Referenzobjekt",
+  "Reference position": "Position des Referenzobjekts",
+  "Measured reference range (m)": "Gemessene Referenzentfernung (m)",
+  "Apparent height ratio": "Scheinbares Höhenverhältnis",
+  "Notes": "Notizen",
+  "Observer": "Beobachter",
+  "Imported position": "Importierte Position",
+  "Coordinate": "Koordinate",
+  "Open what3words": "what3words öffnen",
+  " · Copy the WGS84 coordinates back here, or use the map pin.": " · WGS84-Koordinaten hier einfügen oder die Kartenmarkierung verwenden.",
+  "The position does not match the selected format.": "Die Position entspricht nicht dem gewählten Format.",
+  "Address directory": "Adressverzeichnis",
+  "Place centre": "Ortsmitte",
+  "Position not found. Try coordinates, the map, or a local address file.": "Position nicht gefunden. Verwende Koordinaten, die Karte oder eine lokale Adressdatei.",
+  "Choose a match": "Treffer auswählen",
+  "Observer ID": "Beobachter-ID",
+  "Remove {0}": "{0} entfernen",
+  "Coordinates or place": "Koordinaten oder Ort",
+  "Map": "Karte",
+  "Choose {0} position on map": "Standort für {0} auf der Karte wählen",
+  "Use device location for {0}": "Gerätestandort für {0} verwenden",
+  "Observer position": "Beobachterstandort",
+  "Aim": "Peilen",
+  "Set bearing for {0} on the map": "Peilung für {0} auf der Karte setzen",
+  "Bearing (° true)": "Peilung (° rw.)",
+  "Date and time (UTC)": "Datum und Uhrzeit (UTC)",
+  "Optional measurements": "Optionale Messungen",
+  "Position format": "Koordinatenformat",
+  "Choose the reference object for {0} on the map": "Referenzobjekt für {0} auf der Karte wählen",
+  "Choose reference position for {0} on map": "Referenzposition für {0} auf der Karte wählen",
+  "Clear reference position for {0}": "Referenzposition für {0} löschen",
+  "To reference {0}": "Zur Referenz {0}",
+  "To intersection {0}": "Zum Schnittpunkt {0}",
+  "Map range {0}": "Kartenentfernung {0}",
+  "Calculated range to intersection {0}": "Berechnete Entfernung zum Schnittpunkt {0}",
+  "Map range appears after both positions are set.": "Die Kartenentfernung erscheint, sobald beide Positionen gesetzt sind.",
+  "Calculated range appears when a crossing is available.": "Die berechnete Entfernung erscheint, sobald ein Schnittpunkt vorliegt.",
+  "Device location unavailable. Enter coordinates or choose a map point.": "Gerätestandort nicht verfügbar. Gib Koordinaten ein oder wähle einen Kartenpunkt.",
+  "Requesting device location…": "Gerätestandort wird abgefragt …",
+  "Device GPS": "Geräte-GPS",
+  "Choose {0}’s position on the map": "Standort für {0} auf der Karte wählen",
+  "Map point": "Kartenpunkt",
+  "{0} · Esc cancels": "{0} · Esc bricht ab",
+  "Choose a point away from the observer.": "Wähle einen Punkt mit Abstand zum Beobachterstandort.",
+  "Click the map in the bearing direction for {0}": "Klicke für {0} in Peilrichtung auf die Karte",
+  "Drag to change bearing for {0}": "Ziehen, um die Peilung für {0} zu ändern",
+  "Dragged map point": "Verschobener Kartenpunkt",
+  "Observations changed. Run the analysis again.": "Beobachtungen geändert. Erneut auswerten.",
+  "Check {0}.": "Bitte prüfen: {0}.",
+  "Enter an observer ID.": "Gib eine Beobachter-ID ein.",
+  "Resolve the observer position first.": "Lege zuerst den Beobachterstandort fest.",
+  "Enter a true bearing from 0° to 360°.": "Gib eine rechtweisende Peilung von 0° bis 360° ein.",
+  "Enter a valid observation date and time in UTC.": "Gib ein gültiges Datum und eine Uhrzeit in UTC ein.",
+  "Observation time is in the future. Check UTC.": "Die Beobachtungszeit liegt in der Zukunft. Prüfe die UTC-Angabe.",
+  "Approximate position {0}": "Ungefähre Position {0}",
+  "Sensitivity ellipse, semi-axes ≈ {0} × {1}": "Sensitivitätsellipse, Halbachsen ≈ {0} × {1}",
+  "Best crossing angle {0}° · Widest baseline {1}": "Bester Schnittwinkel {0}° · Größter Beobachterabstand {1}",
+  "{0} · Range {1} · Lateral residual {2}": "{0} · Entfernung {1} · Seitliche Abweichung {2}",
+  "Input sensitivity · illustrative": "Einfluss der Eingabeunsicherheit · angenähert",
+  "Approximate intersection": "Ungefährer Schnittpunkt",
+  "Use distinct observer IDs.": "Verwende unterschiedliche Beobachter-IDs.",
+  "At least two complete observations are required.": "Mindestens zwei vollständige Beobachtungen erforderlich.",
+  "Geometric estimate": "Geometrische Schätzung",
+  "No reliable intersection": "Kein belastbarer Schnittpunkt",
+  "Replace the current observations with the synthetic example?": "Aktuelle Beobachtungen durch das synthetische Beispiel ersetzen?",
+  "Synthetic example": "Synthetisches Beispiel",
+  "Synthetic test observation.": "Synthetische Testbeobachtung.",
+  "Position supplied": "Positionsangabe",
+  "Position source": "Positionsquelle",
+  "True bearing (°)": "Rechtweisende Peilung (°)",
+  "CROSSBEARING · Observation report": "CROSSBEARING · Beobachtungsbericht",
+  "Exported {0}": "Exportiert {0}",
+  "Analysed {0}": "Ausgewertet {0}",
+  "Geometric analysis": "Geometrische Auswertung",
+  "A stable intersection could not be calculated.": "Ein stabiler Schnittpunkt konnte nicht berechnet werden.",
+  "No analysis recorded.": "Es liegt noch keine Auswertung vor.",
+  "Rows must be objects or CSV records.": "Die Zeilen müssen Objekte oder CSV-Datensätze enthalten.",
+  "Import 1 to 30 observation records per file.": "Importiere 1 bis 30 Beobachtungen pro Datei.",
+  "Missing observation columns. Use the CROSSBEARING export format, or import positions via the address or map option.": "Beobachtungsspalten fehlen. Nutze das CROSSBEARING-Exportformat oder den Adress- bzw. Kartenimport.",
+  "No address rows with a name and a valid WGS84 position were found.": "Keine Adresszeilen mit Namen und gültiger WGS84-Position gefunden.",
+  "Choose a WGS84 GeoJSON file.": "Wähle eine GeoJSON-Datei in WGS84.",
+  "Convert this file to WGS84 first.": "Konvertiere die Datei zuerst nach WGS84.",
+  "The GeoJSON file contains no displayable geometry.": "Die GeoJSON-Datei enthält keine darstellbare Geometrie.",
+  "Save the current observations and the latest analysis, including warnings.": "Speichere Beobachtungen, letzte Auswertung und Hinweise.",
+  "Print / PDF": "Drucken / PDF",
+  "Download standalone HTML": "Eigenständige HTML-Datei herunterladen",
+  "Offline vector data": "Offline-Vektordaten",
+  "Download the adapted OpenStreetMap layers as GeoJSON under ODbL 1.0.": "Die aufbereiteten OpenStreetMap-Daten stehen als GeoJSON unter ODbL 1.0 zum Download bereit.",
+  "Download OSM vectors": "OSM-Vektordaten herunterladen",
+  "GeoJSON map overlay": "GeoJSON-Kartenebene",
+  "Choose a file smaller than 25 MB.": "Wähle eine Datei unter 25 MB.",
+  "Replace the current observations with the imported records?": "Aktuelle Beobachtungen durch die importierten Daten ersetzen?",
+  "Observations imported. Analyse to calculate a new fit.": "Beobachtungen importiert. Starte die Auswertung für einen neuen Schnittpunkt.",
+  "{0} address entries loaded for this session.": "{0} Adresseinträge für diese Sitzung geladen.",
+  "Local map overlay added.": "Lokale Kartenebene hinzugefügt.",
+  "Import as": "Importieren als",
+  "Local file": "Lokale Datei",
+  "Address CSV or point GeoJSON can include place, postal code, street, house number, latitude and longitude.": "Adress-CSV oder Punkt-GeoJSON können Ort, PLZ, Straße, Hausnummer, Breiten- und Längengrad enthalten.",
+  "Clear address directory and overlay": "Adressverzeichnis und Kartenebene leeren",
+  "Imported address and map layers cleared.": "Importierte Adressen und Kartenebenen wurden entfernt.",
+  "Clear all observations and imported map and address data?": "Alle Beobachtungen sowie importierte Karten- und Adressdaten löschen?",
+  "Latitude or longitude is out of range.": "Der Breiten- oder Längengrad liegt außerhalb des gültigen Bereichs.",
+  "Specify one latitude and one longitude in the same format.": "Gib Breite und Länge im selben Format an.",
+  "Check degrees, minutes and seconds.": "Prüfe Grad, Minuten und Sekunden.",
+  "The position does not match the selected angular format.": "Die Position entspricht nicht dem gewählten Winkelkoordinatenformat.",
+  "Enter a position or choose a map point.": "Gib eine Position ein oder wähle einen Kartenpunkt.",
+  "Use a full Plus Code, including the area prefix.": "Verwende einen vollständigen Plus Code einschließlich Gebietspräfix.",
+  "MGRS zone must be 1 to 60.": "Die MGRS-Zone muss zwischen 1 und 60 liegen.",
+  "The MGRS grid letters are inconsistent with their zone.": "Die MGRS-Gitterbuchstaben passen nicht zur Zone.",
+  "Check UTM zone, easting and northing.": "Prüfe UTM-Zone, Rechts- und Hochwert.",
+  "UTM latitude band is inconsistent with the northing.": "Das UTM-Breitenband passt nicht zum Hochwert.",
+  "Use latitude first for decimal degrees.": "Gib bei Dezimalgrad die Breite zuerst an.",
+  "UTM is unavailable at this latitude.": "UTM ist für diese Breite nicht verfügbar.",
+  "MGRS is unavailable at this latitude.": "MGRS ist für diese Breite nicht verfügbar.",
+  "The German GK grid is regional.": "Das deutsche Gauß-Krüger-Gitter ist regional begrenzt.",
+  "Outside the datum grid.": "Außerhalb des Datumsgitters.",
+  "Weighted perpendicular-distance fit of true-bearing rays in a local spherical azimuthal equidistant projection. Linearized input sensitivity ellipse.": "Gewichtete Anpassung der Lotabstände zu rechtweisenden Peilstrahlen in einer lokalen sphärischen azimutal abstandstreuen Projektion. Linearisierte Sensitivitätsellipse.",
+  "Observation times differ by {0} s. Object motion could shift the apparent intersection.": "Die Beobachtungszeiten liegen {0} s auseinander. Eine Objektbewegung kann den scheinbaren Schnittpunkt verschieben.",
+  "The fit assumes all observers saw the same object. Check descriptions and timestamps independently.": "Die Auswertung setzt voraus, dass alle dasselbe Objekt beobachtet haben. Vergleiche Beschreibungen und Zeitstempel.",
+  "A 3° bearing uncertainty was assumed where the field was blank.": "Für leere Felder wurden 3° Peilunsicherheit angesetzt.",
+  "A 15 m position uncertainty was assumed where no position tolerance was available.": "Ohne verfügbare Standorttoleranz wurden 15 m angesetzt.",
+  "Observer positions exceed the model’s 100 km regional limit.": "Die Beobachterstandorte überschreiten die regionale Modellgrenze von 100 km.",
+  "The widest observer baseline is under 10 m.": "Der größte Abstand zwischen Beobachtern beträgt weniger als 10 m.",
+  "Bearing lines cross at less than 8°. Geometry is too weak to display a fit.": "Der Schnittwinkel liegt unter 8°. Die Geometrie lässt keine belastbare Schätzung zu.",
+  "The small crossing angle makes the fit sensitive to minor bearing errors.": "Beim kleinen Schnittwinkel wirken sich schon geringe Peilfehler stark aus.",
+  "The bearing lines cannot be solved with the given geometry.": "Die Peilstrahlen lassen sich mit dieser Geometrie nicht auswerten.",
+  "The fitted point falls behind {0}’s forward bearing.": "Der geschätzte Punkt liegt entgegen der Peilrichtung von {0}.",
+  "The fitted point is more than 100 km from an observer.": "Der geschätzte Punkt liegt mehr als 100 km von einem Beobachter entfernt.",
+  "{0}’s position tolerance spans the fitted range.": "Bei {0} reicht die Standorttoleranz bis zum geschätzten Schnittpunkt.",
+  "{0}’s bearing disagrees with the others by more than three supplied or assumed tolerances.": "Die Peilung von {0} weicht von den anderen um mehr als das Dreifache der angegebenen oder angenommenen Toleranz ab.",
+  "Input uncertainties span more than the supported regional fit.": "Die Unsicherheit der Eingaben überschreitet den regionalen Modellbereich.",
+  "Input uncertainty is large relative to the observer ranges.": "Die Eingabeunsicherheit ist im Verhältnis zu den Beobachterentfernungen groß.",
+  "The ratio and geometry place the top at or above 90°.": "Aus Verhältnis und Geometrie ergibt sich ein Spitzenwinkel von mindestens 90°.",
+  "Bearings differ by less than 2° from parallel. The fix is unstable.": "Die Peilstrahlen weichen um weniger als 2° von der Parallelen ab. Der Schnittpunkt ist instabil.",
+  "The bearings and movement put the intersection behind an observer position.": "Die Peilungen und der zurückgelegte Weg ergeben einen Schnittpunkt hinter einem Beobachterstandort.",
+  "CSV contains an unclosed quoted field.": "Die CSV enthält ein Feld mit einem offenen Anführungszeichen.",
+  "CSV requires headers and at least one data record.": "Die CSV benötigt Spaltenüberschriften und mindestens einen Datensatz.",
+  "Eye separation (mm)": "Augenabstand (mm)",
+  "Eye to thumb (cm)": "Abstand Auge–Daumen (cm)",
+  "Thumb width (mm)": "Daumenbreite (mm)",
+  "Index finger width (mm)": "Zeigefingerbreite (mm)",
+  "Fist width (mm)": "Faustbreite (mm)",
+  "Spread-hand span (mm)": "Gespreizte Handbreite (mm)",
+  "Invalid calibration profile.": "Ungültiges Kalibrierprofil.",
+  "Personal calibration is active.": "Die persönliche Kalibrierung ist aktiv.",
+  "Typical adult defaults are shown. Enter your measurements for a better estimate.": "Angezeigt werden Standardwerte für Erwachsene. Eigene Maße verbessern die Schätzung.",
+  "Sight lines from the eye to the bases and tops of objects at two different distances": "Sichtlinien vom Auge zu Fuß und Spitze zweier Objekte in unterschiedlichen Entfernungen",
+  "Eye": "Auge",
+  "Reference distance": "Referenzentfernung",
+  "Object distance": "Objektentfernung",
+  "Known height": "Bekannte Höhe",
+  "Object top": "Objektspitze",
+  "Horizontal range, vertical angle, eye height and sightline to the top of a stationary object": "Horizontale Entfernung, Höhenwinkel, Augenhöhe und Sichtlinie zur Spitze eines ortsfesten Objekts",
+  "Elevation angle": "Höhenwinkel",
+  "Horizontal distance": "Horizontale Entfernung",
+  "Top": "Spitze",
+  "The eye measures the angle subtended by the known width of a fixed reference": "Das Auge misst den Winkel über die bekannte Breite einer ortsfesten Referenz",
+  "Angle": "Winkel",
+  "Distance": "Entfernung",
+  "Width": "Breite",
+  "Left-eye and right-eye sightlines pass through the thumb and diverge towards the reference": "Die Sichtlinien beider Augen treffen sich am Daumen und laufen zur Referenz auseinander",
+  "Eyes": "Augen",
+  "Thumb": "Daumen",
+  "Reference": "Referenz",
+  "Shift": "Versatz",
+  "Arm distance": "Armabstand",
+  "Tangent line between the observer and a landmark over the curved Earth": "Tangente zwischen Beobachter und Landmarke über der Erdkrümmung",
+  "Landmark": "Landmarke",
+  "Tangent": "Tangente",
+  "Curved surface": "Gekrümmte Oberfläche",
+  "Two positions along a course observe one fixed landmark": "Zwei Standorte entlang eines Kurses peilen dieselbe ortsfeste Landmarke",
+  "First fix": "Erste Position",
+  "Second fix": "Zweite Position",
+  "Run": "Zurückgelegter Weg",
+  "Fixed landmark": "Ortsfeste Landmarke",
+  "Calculate": "Berechnen",
+  "Degrees": "Grad",
+  "Arcminutes": "Winkelminuten",
+  "Milliradians": "Milliradiant",
+  "NATO mils (6,400/rev)": "NATO-Strich (6.400/Kreis)",
+  "Thumb Jump": "Daumensprung",
+  "Hold one thumb steady at arm’s length. Alternate eyes and estimate the lateral shift against known dimensions at the stationary reference.": "Halte den Daumen am ausgestreckten Arm ruhig. Schaue abwechselnd mit dem linken und rechten Auge und schätze den seitlichen Versatz vor einer ortsfesten Referenz mit bekannten Maßen.",
+  "Apparent lateral shift (m)": "Scheinbarer seitlicher Versatz (m)",
+  "Shift uncertainty (±m)": "Unsicherheit des Versatzes (±m)",
+  "Estimated range {0}": "Geschätzte Entfernung {0}",
+  "Shift interval {0} to {1}": "Entfernungsbereich bei Versatzunsicherheit {0} bis {1}",
+  "Hand Angular Scale": "Handwinkel",
+  "Hold the hand at arm’s length with one eye closed. Measure width across the part used. Several fingers use the index width × count unless you enter the actual combined width.": "Halte die Hand am ausgestreckten Arm und schließe ein Auge. Miss die Breite des verwendeten Handteils. Bei mehreren Fingern gilt die Breite des Zeigefingers × Anzahl, sofern du keine Gesamtbreite eingibst.",
+  "Hand measure": "Handmaß",
+  "Index finger": "Zeigefinger",
+  "Several fingers": "Mehrere Finger",
+  "Fist": "Faust",
+  "Spread hand": "Gespreizte Hand",
+  "Eye to hand (cm)": "Abstand Auge–Hand (cm)",
+  "Finger count (for several fingers)": "Anzahl der Finger",
+  "Measured width (optional, mm)": "Gemessene Breite (optional, mm)",
+  "Use a whole number of fingers.": "Gib eine ganze Zahl für die Fingeranzahl ein.",
+  "Width used {0} mm": "Verwendete Breite {0} mm",
+  "Enter WGS84 coordinates or another supported coordinate notation.": "Gib WGS84-Koordinaten oder ein anderes unterstütztes Koordinatenformat ein.",
+  "Reference Object": "Referenzobjekt",
+  "Compare the visible top-to-base span of two stationary objects. A ratio of 0.5 means the measured object appears half as tall. Enter both horizontal distances, or calculate each from positions. Use the same vertical datum for all elevations.": "Vergleiche die sichtbare Höhe zweier ortsfester Objekte vom Fuß bis zur Spitze. Bei einem Verhältnis von 0,5 erscheint das Messobjekt halb so hoch. Gib beide horizontalen Entfernungen ein oder wähle die Positionen auf der Karte. Verwende für alle Höhen dasselbe Höhendatum.",
+  "Reference type": "Referenztyp",
+  "Building": "Gebäude",
+  "Church tower": "Kirchturm",
+  "Wind turbine": "Windkraftanlage",
+  "Pylon": "Mast",
+  "Chimney": "Schornstein",
+  "Lighthouse": "Leuchtturm",
+  "Other": "Sonstiges",
+  "Reference height AGL (m)": "Referenzhöhe über Grund (m)",
+  "Reference distance (m)": "Referenzentfernung (m)",
+  "Measured object distance (m)": "Entfernung zum Messobjekt (m)",
+  "Ratio uncertainty (±%)": "Unsicherheit des Verhältnisses (±%)",
+  "Observer ground AMSL (m)": "Geländehöhe am Standort AMSL (m)",
+  "Reference ground AMSL (m)": "Geländehöhe der Referenz AMSL (m)",
+  "Measured object ground AMSL (m)": "Geländehöhe des Messobjekts AMSL (m)",
+  "Observer coordinates (used for distances)": "Beobachterkoordinaten für Entfernungen",
+  "Reference coordinates (optional)": "Referenzkoordinaten (optional)",
+  "Measured object coordinates (optional)": "Koordinaten des Messobjekts (optional)",
+  "Choose a map point for {0}": "Kartenpunkt wählen · {0}",
+  "Enter the reference distance or supply both positions.": "Gib die Referenzentfernung oder beide Positionen an.",
+  "Enter the measured object distance or supply both positions.": "Gib die Entfernung zum Messobjekt oder beide Positionen an.",
+  "The observer and reference positions are less than 1 m apart.": "Beobachter und Referenz liegen weniger als 1 m auseinander.",
+  "The observer and measured object positions are less than 1 m apart.": "Beobachter und Messobjekt liegen weniger als 1 m auseinander.",
+  "Estimated height AGL {0}": "Geschätzte Höhe über Grund (AGL) {0}",
+  "Estimated top AMSL {0}": "Geschätzte Spitzenhöhe über Meer (AMSL) {0}",
+  "Ratio interval {0} to {1}": "Höhenbereich bei Verhältnisunsicherheit {0} bis {1}",
+  "Ratio interval {0} to an unbounded upper estimate.": "Höhenbereich ab {0} ohne endliche Obergrenze.",
+  "Ranges used {0} / {1}": "Verwendete Entfernungen {0} / {1}",
+  "Calculated map range {0}": "Berechnete Kartenentfernung {0}",
+  "Distance-scaled small-angle estimate. Full terrain inputs are needed for a terrain-corrected height and top AMSL.": "Kleinwinkelnäherung mit Entfernungskorrektur. Für die geländekorrigierte Höhe und die Spitzenhöhe über Meer sind alle Geländehöhen erforderlich.",
+  "At these distances, curvature and refraction may affect a planar estimate.": "Bei diesen Entfernungen können Erdkrümmung und Refraktion die ebene Schätzung beeinflussen.",
+  "Elevation → height": "Höhenwinkel → Höhe",
+  "Vertical angle → distance": "Vertikalwinkel → Entfernung",
+  "Vertical Angle": "Vertikalwinkel",
+  "Measure the angle from the observer’s level horizontal to the top. Use a horizontal distance. Ground elevations must use the same vertical datum.": "Miss den Winkel von der Waagerechten in Augenhöhe bis zur Spitze. Gib die horizontale Entfernung ein. Verwende für die Geländehöhen dasselbe Höhendatum.",
+  "Measure the top-to-base angle of a fixed object whose base is approximately at eye level. Use a known height above that base. For large offsets, use surveyed positions and angles.": "Miss den Winkel zwischen Fuß und Spitze eines ortsfesten Objekts, dessen Fuß ungefähr auf Augenhöhe liegt. Gib die bekannte Höhe über dem Fuß ein. Bei größeren Abweichungen verwende eingemessene Positionen und Winkel.",
+  "Horizontal distance (m)": "Horizontale Entfernung (m)",
+  "Object ground AMSL (m)": "Geländehöhe des Objekts AMSL (m)",
+  "Angle uncertainty (±°)": "Winkelunsicherheit (±°)",
+  "Distance uncertainty (±m)": "Entfernungsunsicherheit (±m)",
+  "Known object height (m)": "Bekannte Objekthöhe (m)",
+  "Measured vertical angle": "Gemessener Vertikalwinkel",
+  "Angle unit": "Winkeleinheit",
+  "The measured angle must be below 90°.": "Der gemessene Winkel muss unter 90° liegen.",
+  "Estimated horizontal distance {0} · {1} NM": "Geschätzte horizontale Entfernung {0} · {1} sm",
+  "Top relative to eye {0}": "Spitze relativ zur Augenhöhe {0}",
+  "Top AMSL {0}": "Spitzenhöhe über Meer (AMSL) {0}",
+  "Height AGL {0}": "Höhe über Grund (AGL) {0}",
+  "AGL requires observer and object ground elevations.": "Für die Höhe über Grund sind die Geländehöhen von Standort und Objekt erforderlich.",
+  "The geometry puts the top below the entered ground level. Check the measurements.": "Die errechnete Spitze liegt unter der angegebenen Geländehöhe. Prüfe die Messwerte.",
+  "Input interval {0} to {1}": "Ergebnisbereich bei Eingabeunsicherheit {0} bis {1}",
+  "Uncertainty crosses 90°. A finite height interval cannot be calculated.": "Die Winkelunsicherheit reicht bis 90° oder darüber. Der Höhenbereich ist unbegrenzt.",
+  "Curvature and refraction may affect the result at this range.": "Bei dieser Entfernung können Erdkrümmung und Refraktion das Ergebnis beeinflussen.",
+  "Reticle Calculator": "Strichplattenrechner",
+  "Read the angle between the two ends of a known stationary dimension, perpendicular to the viewing direction. For instrument divisions, use the angular value specified by the manufacturer.": "Lies den Winkel über eine bekannte ortsfeste Abmessung quer zur Blickrichtung ab. Nutze für die Strichteilung den vom Hersteller angegebenen Winkelwert.",
+  "Known reference size (m)": "Bekanntes Referenzmaß (m)",
+  "Reticle reading": "Abgelesener Strichplattenwert",
+  "Angular unit": "Winkeleinheit",
+  "Angle units per division": "Winkeleinheiten pro Teilstrich",
+  "Reticle angle must be below 180°.": "Der Strichplattenwinkel muss unter 180° liegen.",
+  "Estimated distance to the measured plane {0} · {1} NM": "Geschätzte Entfernung zur Messebene {0} · {1} sm",
+  "Subtended angle {0}°": "Sichtwinkel {0}°",
+  "Horizon Distance": "Horizontentfernung",
+  "Use the eye height and landmark height above the same water surface. Terrain, haze, waves and variable refraction can reduce actual visibility. This is geographic range along the surface.": "Gib Augenhöhe und Landmarkenhöhe über derselben Wasserfläche an. Gelände, Dunst, Seegang und wechselnde Refraktion können die Sicht verringern. Berechnet wird die geografische Entfernung entlang der Erdoberfläche.",
+  "Eye height above water (m)": "Augenhöhe über Wasser (m)",
+  "Landmark top above water (m)": "Landmarkenspitze über Wasser (m)",
+  "Atmospheric model": "Atmosphärenmodell",
+  "Geometric (no refraction)": "Geometrisch (ohne Refraktion)",
+  "Approximate refraction (effective R = 7/6 R)": "Refraktionsnäherung (effektiver Radius = 7/6 R)",
+  "Observer horizon {0}": "Horizont des Beobachters {0}",
+  "Combined geographic range {0}": "Geografische Sichtweite zur Landmarke {0}",
+  "Running Fix": "Versegelungspeilung",
+  "Take two true bearings to the same fixed landmark and record the actual course and distance made good between observations. Draw the first bearing through the landmark, advance it along the course by the run, then intersect the second bearing line. Allow for current or leeway.": "Peile dieselbe ortsfeste Landmarke zweimal rechtweisend. Notiere Kurs und Strecke über Grund zwischen den Peilungen. Zeichne die erste Standlinie durch die Landmarke und versegle sie parallel um die zurückgelegte Strecke. Schneide sie dann mit der zweiten Standlinie. Berücksichtige Strom und Abdrift.",
+  "First true bearing (°)": "Erste rechtweisende Peilung (°)",
+  "Second true bearing (°)": "Zweite rechtweisende Peilung (°)",
+  "Course made good (° true)": "Kurs über Grund (° rw.)",
+  "Distance made good": "Strecke über Grund",
+  "Distance unit": "Entfernungseinheit",
+  "Nautical miles": "Seemeilen",
+  "Kilometres": "Kilometer",
+  "Metres": "Meter",
+  "Limit the local planar calculation to a 100 km run.": "Die ebene Berechnung ist auf einen Weg bis 100 km begrenzt.",
+  "The landmark lies outside the 100 km planar model.": "Die Landmarke liegt außerhalb des ebenen Modells von 100 km.",
+  "Range at first bearing {0} · {1} NM": "Entfernung bei der ersten Peilung {0} · {1} sm",
+  "Range at second bearing {0} · {1} NM": "Entfernung bei der zweiten Peilung {0} · {1} sm",
+  "Angles on the bow {0}° → {1}°": "Peilwinkel relativ zum Bug {0}° → {1}°",
+  "Doubling check: the second range equals the run for same-side bearings.": "Bei Peilwinkelverdopplung auf derselben Seite entspricht die zweite Entfernung der zurückgelegten Strecke.",
+  "Position": "Position",
+  "Input format": "Eingabeformat",
+  "Convert": "Umrechnen",
+  "Convert units": "Einheiten umrechnen",
+  "Input resolution / assumed tolerance ≈ {0}": "Eingabeauflösung / angenommene Toleranz ≈ {0}",
+  "{0}  Outside supported region": "{0}  Außerhalb des unterstützten Bereichs",
+  "Latitude first in decimal degrees. Use N/S/E/W for degrees-and-minutes formats. UTM uses zone + N/S hemisphere, easting, then northing.": "Bei Dezimalgrad zuerst die Breite eingeben. Für Grad-Minuten-Formate N/S/E/W verwenden. UTM verwendet Zone mit N/S, Rechtswert und Hochwert.",
+  "Coordinate Converter": "Koordinatenumrechner",
+  "Feet": "Fuß",
+  "Units": "Einheiten",
+  "Choose a unit to display its equivalents.": "Wähle eine Einheit, um die Umrechnungen anzuzeigen.",
+  "Quantity": "Menge",
+  "Unit": "Einheit",
+  "Personal calibration saved in this browser.": "Persönliche Kalibrierung in diesem Browser gespeichert.",
+  "Personal calibration active for this session. Export to keep it.": "Persönliche Kalibrierung für diese Sitzung aktiv. Exportiere das Profil zum Aufbewahren.",
+  "Choose a calibration file smaller than 100 kB.": "Wähle eine Kalibrierdatei unter 100 kB.",
+  "Save profile": "Profil speichern",
+  "Restore defaults": "Standardwerte wiederherstellen",
+  "Export profile": "Profil exportieren",
+  "Import local profile": "Lokales Profil importieren",
+  "Calibration": "Kalibrierung",
+  "Crossbearing workflow": "Kreuzpeilung durchführen",
+  "Set an observer position and UTC time. Select Aim and click in the bearing direction, or enter a true bearing. Drag the numbered marker to move the observer and the arrow handle to adjust the bearing.": "Lege Beobachterstandort und UTC-Zeit fest. Wähle „Peilen“ und klicke in Peilrichtung oder gib eine rechtweisende Peilung ein. Ziehe die nummerierte Markierung, um den Standort zu verschieben, und den Peilpfeil, um die Richtung zu ändern.",
+  "In Optional measurements, pick a reference position on the map. Drag or click its diamond marker to move it or open the associated measurements. Horizontal ranges appear once the corresponding positions are available.": "Wähle unter „Optionale Messungen“ eine Referenzposition auf der Karte. Ziehe die Raute zum Verschieben oder klicke darauf, um die zugehörigen Messungen zu öffnen. Horizontale Entfernungen erscheinen, sobald die jeweiligen Positionen vorliegen.",
+  "The analysis uses a regional weighted fit of forward bearing rays. It assumes a common object. Time differences and motion can invalidate that assumption. A sensitivity ellipse shows how stated or assumed inputs affect the position. Its axes are local error scales, without a statistical coverage claim. Height-related fields on observer records are preserved as raw notes and measurements.": "Die Auswertung passt die Peilstrahlen regional gewichtet an und setzt voraus, dass sie zum selben Objekt zeigen. Zeitunterschiede und Bewegung können diese Annahme entkräften. Die Sensitivitätsellipse zeigt den Einfluss angegebener oder angenommener Unsicherheiten. Ihre Achsen zeigen lokale Fehlergrößen ohne statistische Überdeckungswahrscheinlichkeit. Höhenbezogene Eingaben bleiben als Rohmessungen erhalten.",
+  "Compare descriptions, position quality and timestamps before relying on a fit. Use Export to keep raw observations, method, warnings and estimates. The example uses synthetic observations.": "Vergleiche Beschreibungen, Positionsgenauigkeit und Zeitstempel. Der Export enthält die Rohbeobachtungen, das Verfahren, Hinweise und die Schätzwerte. Das Beispiel verwendet synthetische Beobachtungen.",
+  "Position formats": "Positionsformate",
+  "DD  53.567, 8.62 · latitude first": "DD  53.567, 8.62 · Breitengrad zuerst",
+  "UTM  32N 474833 5935342 · N/S indicates hemisphere; supported unambiguous band letters also work": "UTM  32N 474833 5935342 · N/S steht für die Hemisphäre. Unterstützte eindeutige Breitenbandbuchstaben sind ebenfalls möglich.",
+  "MGRS / UTMREF  32UME7483335342 · enter full square reference": "MGRS / UTMREF  32UME7483335342 · vollständige Gitterquadrat-Referenz eingeben",
+  "GK  German DHDN zones 2–5, easting including zone digit, northing": "GK  Deutsches DHDN, Zonen 2–5, Rechtswert mit Zonenkennziffer, Hochwert",
+  "Maidenhead  JO43ho · select Maidenhead to enter a two-letter field": "Maidenhead  JO43ho · für ein zweistelliges Großfeld das Format Maidenhead wählen",
+  "Plus Code  9F5CFJ82+R2 · full codes only": "Plus Code  9F5CFJ82+R2 · vollständige Codes",
+  "Place or address  choose from offline places or an imported local directory. A place centre has an assumed tolerance.": "Ort oder Adresse aus dem Offline-Verzeichnis oder einer importierten lokalen Datei. Ortsmitten erhalten eine angenommene Toleranz.",
+  "what3words  opens the official lookup on request. Use Share to copy its GPS coordinates back to CROSSBEARING.": "what3words öffnet die Anbieterseite auf Wunsch. Kopiere die GPS-Koordinaten über „Teilen“ zurück nach CROSSBEARING.",
+  "Coordinate cell centres and rounding estimates represent the input resolution. Survey or device accuracy can be worse. Use the optional position tolerance to record it.": "Gitterzellmitten und Rundungswerte entsprechen der Eingabeauflösung. Mess- oder Gerätegenauigkeit können geringer sein. Erfasse sie über die optionale Standorttoleranz.",
+  "Map and privacy": "Karte und Datenschutz",
+  "The bundled vector map covers northwestern Germany, the German Bight and nearby coasts at regional detail. Online layers load imagery for the visible map area and share that viewport with the tile provider. Observer records and analysis stay in this tab. Keep Offline vector selected for zero tile requests.": "Die integrierte Vektorkarte zeigt Nordwestdeutschland, die Deutsche Bucht und angrenzende Küsten in regionaler Auflösung. Online-Ebenen fragen Kacheln für den sichtbaren Ausschnitt beim jeweiligen Anbieter ab. Beobachtungen und Auswertungen bleiben in diesem Tab. Im Modus „Offline-Vektorkarte“ werden keine Kacheln angefragt.",
+  "The map is for orientation. Use up-to-date official charts for navigation. Calibration is stored locally when permitted by the browser. Export observations before closing the tab.": "Die Karte dient der Orientierung. Nutze zur Navigation aktuelle amtliche Seekarten. Die Kalibrierung wird lokal gespeichert, sofern der Browser dies erlaubt. Exportiere Beobachtungen vor dem Schließen des Tabs.",
+  "Map and method sources": "Karten- und Methodenquellen",
+  "OpenStreetMap contributors · ODbL 1.0": "OpenStreetMap-Mitwirkende · ODbL 1.0",
+  "Geofabrik regional extracts": "Regionale Auszüge von Geofabrik",
+  "OSM-derived land polygons": "Landpolygone aus OpenStreetMap",
+  "OpenStreetMap standard tile policy": "Nutzungsregeln für OpenStreetMap-Standardkacheln",
+  "OpenTopoMap · CC BY-SA style; OSM and SRTM data": "OpenTopoMap · Kartenstil CC BY-SA, Daten von OSM und SRTM",
+  "World Imagery credits and terms": "World Imagery · Quellen und Bedingungen",
+  "AdV / BKG BeTA2007 datum grid via PROJ-data": "AdV / BKG · BeTA2007-Datumsgitter über PROJ-data",
+  "Bowditch, The American Practical Navigator · Piloting, running fix and geographic range": "Bowditch, The American Practical Navigator · terrestrische Navigation, Versegelungspeilung und geografische Sichtweite",
+  "Snyder, Map Projections · A Working Manual, USGS": "Snyder, Map Projections · Projektionshandbuch des USGS",
+  "Open Location Code specification": "Open-Location-Code-Spezifikation",
+  "Marine Regions · maritime boundary lines (VLIZ, CC BY 4.0)": "Marine Regions · Seegrenzen (VLIZ, CC BY 4.0)",
+  "Help": "Hilfe",
+  "Crossbearing": "Kreuzpeilung"
+};
+
+const languageKey = "mowlsint.crossbearing.language";
+const themeKey = "mowlsint.crossbearing.theme";
+function preference(key) {
+  try {return localStorage.getItem(key);} catch {return null;}
+}
+function savePreference(key, value) {
+  try {localStorage.setItem(key, value);} catch {}
+}
+let language = preference(languageKey) === "de" ? "de" : "en";
+let darkTheme = preference(themeKey) === "dark";
+const t = text => language === "de" && Object.hasOwn(german, text) ? german[text] : text;
+const msg = (text, ...values) => t(text).replace(/\{(\d+)\}/g, (_, i) => String(values[i] ?? ""));
+document.documentElement.lang = language;
+document.documentElement.dataset.theme = darkTheme ? "dark" : "light";
+
+const staticLabels = [];
+function rememberLabel(element, kind, original) {
+  if (!element || !original) return;
+  staticLabels.push({element,kind,original});
+}
+for (const element of document.querySelectorAll("header [title],main [title],footer [title],header [aria-label],main [aria-label],footer [aria-label],dialog [aria-label]")) {
+  if (element.hasAttribute("title")) rememberLabel(element, "title", element.getAttribute("title"));
+  if (element.hasAttribute("aria-label")) rememberLabel(element, "aria-label", element.getAttribute("aria-label"));
+}
+for (const element of document.querySelectorAll(".brandbar small, #hideToolbar, #sidebar h2, #sidebar>section>p, #hideObservers, #addObserver, #demo, #fit, #analysis, #showToolbar, #showObservers, #cancelPick, #layer option, #sea, #grid, #home, footer button")) {
+  rememberLabel(element, "text", element.textContent);
+}
+function localizeStatic() {
+  document.documentElement.lang = language;
+  for (const {element,kind,original} of staticLabels) {
+    if (kind === "text") element.textContent = t(original);
+    else element.setAttribute(kind, t(original));
+  }
+  for (const [selector, title] of [[".leaflet-control-zoom-in","Zoom in"],[".leaflet-control-zoom-out","Zoom out"]]) {
+    const element = document.querySelector(selector);
+    if (element) {element.title = t(title); element.setAttribute("aria-label", t(title));}
+  }
+  const theme = document.getElementById("theme");
+  theme.title = t(darkTheme ? "Light mode" : "Dark mode");
+  theme.setAttribute("aria-label", theme.title);
+  theme.setAttribute("aria-pressed", String(darkTheme));
+}
+localizeStatic();
+</script>
+<script>"use strict";
+
 const RAD = Math.PI / 180;
 const EARTH = 6371008.8;
 const POLAR_LIMIT = 85.05112878;
@@ -1925,7 +2431,7 @@ const degrees = radians => radians / RAD;
 const wrapLongitude = lon => ((lon + 180) % 360 + 360) % 360 - 180;
 const wrapAngle = a => ((a % 360) + 360) % 360;
 const clamp = (a, min, max) => Math.max(min, Math.min(a, max));
-const fmt = (n, decimals = 0) => Number(n.toFixed(decimals)).toLocaleString("en-GB", {maximumFractionDigits: decimals});
+const fmt = (n, decimals = 0) => Number(n.toFixed(decimals)).toLocaleString(language === "de" ? "de-DE" : "en-GB", {maximumFractionDigits: decimals});
 const number = v => typeof v === "number" && Number.isFinite(v);
 const validPoint = p => !!p && number(p.lat) && number(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
 const decimal = (p, digits = 6) => p.lat.toFixed(digits) + ", " + p.lon.toFixed(digits);
@@ -2159,8 +2665,8 @@ function crossbearing(rows) {
   const dt = (Math.max(...times) - Math.min(...times)) / 1000;
   const warnings = [];
   const method = "Weighted perpendicular-distance fit of true-bearing rays in a local spherical azimuthal equidistant projection. Linearized input sensitivity ellipse.";
-  const fail = message => ({estimate: null, timeSpanSeconds: dt, method, warnings: [...warnings, message]});
-  if (dt > 0) warnings.push("Observation times differ by " + fmt(dt, 1) + " s. Object motion could shift the apparent intersection.");
+  const fail = message => ({estimate: null, timeSpanSeconds: dt, method:t(method), warnings: [...warnings, message].map(t)});
+  if (dt > 0) warnings.push(msg("Observation times differ by {0} s. Object motion could shift the apparent intersection.", fmt(dt, 1)));
   warnings.push("The fit assumes all observers saw the same object. Check descriptions and timestamps independently.");
   if (rows.some(r => r.bearingUncertainty === null)) warnings.push("A 3° bearing uncertainty was assumed where the field was blank.");
   if (rows.some(r => r.positionUncertainty === null && r.position.accuracy === null)) warnings.push("A 15 m position uncertainty was assumed where no position tolerance was available.");
@@ -2207,11 +2713,11 @@ function crossbearing(rows) {
   for (const [i, {v, direction, n, row}] of rays.entries()) {
     const offset = {x: p.x - v.x, y: p.y - v.y};
     const range = Math.hypot(offset.x, offset.y);
-    if (dot(offset, direction) <= 0) return fail("The fitted point falls behind " + row.id + "’s forward bearing.");
+    if (dot(offset, direction) <= 0) return fail(msg("The fitted point falls behind {0}’s forward bearing.", row.id));
     if (range > 100000) return fail("The fitted point is more than 100 km from an observer.");
-    if (range <= (row.positionUncertainty ?? row.position.accuracy ?? 15)) warnings.push(row.id + "’s position tolerance spans the fitted range.");
+    if (range <= (row.positionUncertainty ?? row.position.accuracy ?? 15)) warnings.push(msg("{0}’s position tolerance spans the fitted range.", row.id));
     const residual = Math.abs(dot(offset, n));
-    if (residual > 3 * sigmas[i]) return fail(row.id + "’s bearing disagrees with the others by more than three supplied or assumed tolerances.");
+    if (residual > 3 * sigmas[i]) return fail(msg("{0}’s bearing disagrees with the others by more than three supplied or assumed tolerances.", row.id));
     distances.push({id: row.id, rangeM: range, offsetM: residual});
   }
   const semiMajor = Math.sqrt((matrix.xx + matrix.yy + Math.hypot(matrix.xx - matrix.yy, 2 * matrix.xy)) / 2);
@@ -2221,8 +2727,8 @@ function crossbearing(rows) {
   if (semiMajor > 0.5 * Math.max(...distances.map(r => r.rangeM))) warnings.push("Input uncertainty is large relative to the observer ranges.");
   return {
     estimate: destination(origin, degrees(Math.atan2(p.x, p.y)), Math.hypot(p.x, p.y)),
-    strongestAngle, baseline, semiMajor, semiMinor, ellipseAngle, distances, timeSpanSeconds: dt, warnings,
-    method
+    strongestAngle, baseline, semiMajor, semiMinor, ellipseAngle, distances, timeSpanSeconds: dt, warnings:warnings.map(t),
+    method:t(method)
   };
 }
 
@@ -47432,6 +47938,10 @@ for (const [canvas, z] of [[baseCanvas, 100], [gridCanvas, 350]]) {
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:" + z;
   map.getContainer().append(canvas);
 }
+const darkMapColors = {
+  land:"#303d40",wood:"#39504a",water:"#284657",district:"#6f8187",border:"#a4a1b2",eez:"#78a8ba",
+  river:"#577e91",rail:"#929991",tertiary:"#686760",secondary:"#8a7d68",primary:"#ab8d60",motorway:"#cd956a"
+};
 const offlinePaint = [
   ["land", "#f2f1e7", null, 0, 1],
   ["wood", "#dce9d9", null, 7, 1],
@@ -47532,15 +48042,15 @@ function mapDraw() {
   const project = p => L.point(p.x * scale - origin.x, p.y * scale - origin.y);
   const bounds = {left:(origin.x-18)/scale, top:(origin.y-18)/scale, right:(origin.x+size.x+18)/scale, bottom:(origin.y+size.y+18)/scale};
   const ctx = canvasContext(baseCanvas, size);
-  ctx.fillStyle = "#d2e4eb";
+  ctx.fillStyle = darkTheme ? "#192e41" : "#d2e4eb";
   ctx.fillRect(0, 0, size.x, size.y);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const [key, fill, stroke, minZoom, lineWidth, dash] of offlinePaint) {
     // Merge only stroked lines. Polygon rings retain their own holes.
     if (zoom < minZoom) continue;
-    ctx.fillStyle = fill || "#000";
-    ctx.strokeStyle = stroke || "#000";
+    ctx.fillStyle = darkTheme ? darkMapColors[key] : fill || "#000";
+    ctx.strokeStyle = darkTheme ? darkMapColors[key] : stroke || "#000";
     ctx.lineWidth = lineWidth;
     ctx.setLineDash(dash || []);
     ctx.beginPath();
@@ -47568,7 +48078,8 @@ function mapDraw() {
   for (const p of pois) {
     const xy = project(p), x = xy.x, y = xy.y;
     if (x < -8 || x > size.x || y < 0 || y > size.y) continue;
-    const [, color, weight, fontSize] = pointPaint[p.kind];
+    const [, lightColor, weight, fontSize] = pointPaint[p.kind];
+    const color = darkTheme ? p.kind === "port" ? "#a6e5d3" : ["light","seamark"].includes(p.kind) ? "#f3ca90" : "#d6e6ea" : lightColor;
     const maritime = ["port", "light", "seamark"].includes(p.kind);
     const named = p.name && (p.kind !== "seamark" || zoom >= 13) && (p.kind !== "port" || zoom >= 9.8);
     const big = p.kind === "city" ? 2.8 : 1.7;
@@ -47588,7 +48099,7 @@ function mapDraw() {
     }
     if (!named || collision) continue;
     labels.push(extent);
-    ctx.strokeStyle = "#f8fbf7";
+    ctx.strokeStyle = darkTheme ? "#24313b" : "#f8fbf7";
     ctx.lineWidth = 2.8;
     ctx.strokeText(p.name, x + 5, y + .3);
     ctx.fillStyle = color;
@@ -47601,8 +48112,8 @@ function mapDraw() {
 function drawGrid(ctx, size, project, zoom) {
   const b = map.getBounds();
   const step = zoom < 6 ? 5 : zoom < 8 ? 1 : zoom < 10 ? 0.5 : zoom < 12 ? 0.1 : zoom < 14 ? 0.025 : zoom < 16 ? 0.005 : 0.001;
-  ctx.strokeStyle = "#42647777";
-  ctx.fillStyle = "#193b55";
+  ctx.strokeStyle = darkTheme ? "#98b8c480" : "#42647777";
+  ctx.fillStyle = darkTheme ? "#c0dae5" : "#193b55";
   ctx.font = "10px ui-monospace,monospace";
   ctx.textBaseline = "top";
   ctx.setLineDash([2,4]);
@@ -47638,14 +48149,14 @@ const tileSources = {
 let noticeTimer;
 function mapNotice(message, stays = false) {
   clearTimeout(noticeTimer);
-  $("prompt").textContent = message;
+  $("prompt").textContent = t(message);
   $("prompt").hidden = !message;
   if (message && !stays) noticeTimer = setTimeout(() => {$("prompt").hidden = true;}, 5000);
 }
 
 function statusLine() {
   const isOnline = navigator.onLine;
-  const label = (isOnline ? "Online" : "Offline") + " · " + (tileSources[selectedLayer]?.name ?? "Regional vector");
+  const label = t(isOnline ? "Online" : "Offline") + " · " + t(tileSources[selectedLayer]?.name ?? "Regional vector");
   $("connection").textContent = label;
   $("connection").title = label;
   $("sea").disabled = !isOnline;
@@ -47663,7 +48174,7 @@ function chooseLayer(key, fallbackMessage = "") {
   const tiles = L.tileLayer(source.url, {maxNativeZoom:source.max, maxZoom:19, updateWhenIdle:true, attribution:source.credits, referrerPolicy:"strict-origin-when-cross-origin"});
   let loaded = 0;
   function fallback() {
-    if (baseLayer === tiles && !loaded) chooseLayer("offline", source.name + " unavailable. Using the offline vector map.");
+    if (baseLayer === tiles && !loaded) chooseLayer("offline", msg("{0} unavailable. Using the offline vector map.", source.name));
   }
   tiles.on("loading", () => {loaded = 0; clearTimeout(layerTimer); layerTimer = setTimeout(fallback, 6500);});
   tiles.on("tileload", () => {loaded++; clearTimeout(layerTimer);});
@@ -47729,36 +48240,54 @@ requestAnimationFrame(() => {
 <script>"use strict";
 
 const palette = ["#23669c","#b44935","#087f68","#864997","#a16b19","#844563","#37748d","#57662e"];
+const nightPalette = ["#83c6f0","#ff9c7e","#79daca","#d8a3ef","#efbe76","#f8a4c3","#90d4dc","#bdcf8d"];
+const observerColor = key => (darkTheme ? nightPalette : palette)[(key - 1) % palette.length];
 const coordinateFormats = ["Auto","DD","DDM","DMS","UTM","MGRS","GK","Maidenhead","Plus Code","Place / address"];
-const extras = [
-  ["bearingUncertainty","Bearing uncertainty (±°)",0,60],
-  ["positionUncertainty","Position tolerance (±m)",0,100000],
-  ["observerElevation","Ground elevation AMSL (m)",-500,9000],
-  ["eyeHeight","Eye height above ground (m)",0,50000],
-  ["elevationAngle","Elevation angle (°)",-89.99,89.99],
-  ["elevationUncertainty","Elevation uncertainty (±°)",0,89.99],
-  ["referenceObject","Reference object"],
-  ["estimatedHeightRatio","Apparent height ratio",0,1000],
-  ["distanceEstimate","Distance estimate (m)",0,1000000],
-  ["notes","Notes"]
+const measurementSets = [
+  ["Bearing and position quality", [
+    ["bearingUncertainty","Bearing uncertainty (±°)",0,60],
+    ["positionUncertainty","Position tolerance (±m)",0,100000]
+  ]],
+  ["Elevation angle and object range", [
+    ["elevationAngle","Elevation angle (°)",-89.99,89.99],
+    ["distanceEstimate","Estimated range to observed object (m)",0,1000000],
+    ["elevationUncertainty","Elevation uncertainty (±°)",0,89.99],
+    ["eyeHeight","Eye height above ground (m)",0,50000],
+    ["observerElevation","Observer ground elevation AMSL (m)",-500,9000]
+  ]],
+  ["Reference object and range", [
+    ["referenceObject","Reference object"],
+    ["referencePositionInput","Reference position"],
+    ["referenceDistance","Measured reference range (m)",0,1000000],
+    ["estimatedHeightRatio","Apparent height ratio",0,1000]
+  ]]
 ];
+const extras = [...measurementSets.flatMap(([,fields]) => fields), ["notes","Notes"]];
 const rawKeys = ["id","positionInput","positionFormat","bearing","time",...extras.map(f => f[0])];
 let observers = [];
 let nextObserver = 1;
 let analysisResult = null;
 let analysisTime = null;
+let analysisEngaged = false;
+let analysisDisplay = "Requires two complete observations.";
+let lastAnalysisErrors = [];
 let choosing = null;
 let placeIndex = null;
 let addressBook = [];
 const obsOverlay = L.featureGroup().addTo(map);
 const marks = new Map();
+const bearingHandles = new Map();
+const references = new Map();
+const refGroup = L.featureGroup().addTo(map);
+const preview = L.polyline([], {color:"#187469", weight:2.5, dashArray:"4 5", interactive:false}).addTo(map);
+let draggedBearing = null;
 const rayGroup = L.featureGroup().addTo(map);
 const resultGroup = L.featureGroup().addTo(map);
 const mobile = matchMedia("(max-width:720px)");
 
 function node(tag, content, classes) {
   const element = document.createElement(tag);
-  if (content) element.textContent = content;
+  if (content) element.textContent = t(content);
   if (classes) element.className = classes;
   return element;
 }
@@ -47767,7 +48296,7 @@ function button(title, handler, ariaLabel) {
   const b = node("button", title);
   b.type = "button";
   b.onclick = handler;
-  if (ariaLabel) b.setAttribute("aria-label", ariaLabel);
+  if (ariaLabel) b.setAttribute("aria-label", t(ariaLabel));
   return b;
 }
 
@@ -47794,17 +48323,28 @@ function inputField(type, value, options = {}) {
   if (type !== "textarea") el.type = type;
   el.value = value ?? "";
   Object.assign(el, options);
+  if (options.placeholder) el.placeholder = t(options.placeholder);
   return el;
 }
 
 function newObserver(raw = {}) {
   const index = nextObserver++;
-  const result = {key:index, color:palette[(index - 1) % palette.length], positionFormat:"Auto", id:"Observer " + index, detailsOpen:false, position:null};
+  const result = {
+    key:index, color:observerColor(index), positionFormat:"Auto",
+    id:t("Observer") + " " + index, detailsOpen:false, position:null, referencePosition:null
+  };
   for (const k of rawKeys) if (typeof raw[k] === "string" || typeof raw[k] === "number") result[k] = String(raw[k]).slice(0, k === "notes" ? 12000 : 500);
   if (!coordinateFormats.includes(result.positionFormat)) result.positionFormat = "Auto";
   if (validPoint(raw.position)) {
     result.position = point(raw.position.lat, raw.position.lon, number(raw.position.accuracy) && raw.position.accuracy >= 0 ? raw.position.accuracy : null);
     result.source = String(raw.source || "Imported position").slice(0, 100);
+  }
+  if (validPoint(raw.referencePosition)) {
+    result.referencePosition = point(raw.referencePosition.lat, raw.referencePosition.lon);
+    result.referencePositionInput ||= decimal(result.referencePosition);
+  } else if (result.referencePositionInput) {
+    try {result.referencePosition = parseCoordinate(result.referencePositionInput);}
+    catch {}
   }
   if (result.time) result.time = asLocalUTC(result.time);
   return result;
@@ -47859,7 +48399,7 @@ function renderObservers(focusKey) {
 
 function positionLabel(o) {
   if (!o.position) return "";
-  return o.source + " · " + decimal(o.position, 5) +
+  return t(o.source) + " · " + decimal(o.position, 5) +
     (o.position.accuracy != null ? " · ±" + distText(o.position.accuracy) : "");
 }
 
@@ -47872,8 +48412,7 @@ function handleSelectPosition(o, p, source, raw, center = false) {
   if (field) field.value = o.positionInput;
   const info = $("lookup-" + o.key);
   if (info) {info.textContent = positionLabel(o); info.className = "hint";}
-  invalidateResults();
-  syncMap();
+  mapMeasurementChanged();
   if (center) map.panTo(ll(p));
 }
 
@@ -47910,7 +48449,7 @@ function tryPosition(raw, format, apply, container) {
       link.href = "https://what3words.com/" + encodeURIComponent(raw.trim().replace(/^\/+/, ""));
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      container.append(link, " · Copy the WGS84 coordinates back here, or use the map pin.");
+      container.append(link, t(" · Copy the WGS84 coordinates back here, or use the map pin."));
       return;
     }
     if (!["Auto", "Place / address"].includes(format)) throw Error("The position does not match the selected format.");
@@ -47922,12 +48461,12 @@ function tryPosition(raw, format, apply, container) {
     }
     if (!matches.length) throw Error("Position not found. Try coordinates, the map, or a local address file.");
     container.className = "hint";
-    container.append("Choose a match");
+    container.append(t("Choose a match"));
     for (const match of matches) {
       const choice = button(match.name + " · " + decimal(match.position, 3), () => apply(match.position, match.kind === "address" ? "Address directory" : "Place centre", raw));
       container.append(choice);
     }
-  } catch (error) {container.textContent = error.message;}
+  } catch (error) {container.textContent = t(error.message);}
 }
 
 function observerCard(o) {
@@ -47942,7 +48481,7 @@ function observerCard(o) {
     if (choosing?.key === o.key) cancelPick();
     invalidateResults();
     renderObservers();
-  }, "Remove " + o.id);
+  }, msg("Remove {0}", o.id));
   remove.disabled = observers.length <= 2;
   top.append(labelField("Observer ID", id), remove);
   const pos = inputField("text", o.positionInput, {id:"position-" + o.key, placeholder:"Coordinates or place", spellcheck:false, maxLength:350, autocomplete:"off"});
@@ -47956,53 +48495,146 @@ function observerCard(o) {
   pos.onchange = resolve;
   pos.onkeydown = e => {if (e.key === "Enter") {e.preventDefault(); resolve();}};
   const positionRow = node("div", null, "positions");
-  const pick = button("Map", () => startPick(o), "Choose " + o.id + " position on map");
-  const gps = button("GPS", () => collectGPS(o), "Use device location for " + o.id);
+  const pick = button("Map", () => startPick(o), msg("Choose {0} position on map", o.id));
+  const gps = button("GPS", () => collectGPS(o), msg("Use device location for {0}", o.id));
   positionRow.append(labelField("Observer position", pos), pick, gps);
   const fields = node("div", null, "fieldrow");
-  const bearingInput = inputField("number", o.bearing, {min:0,max:360,step:"any",placeholder:"0–359.9"});
+  const bearingInput = inputField("number", o.bearing, {id:"bearing-" + o.key,min:0,max:360,step:"any",placeholder:"0–359.9"});
   bearingInput.oninput = () => {o.bearing = bearingInput.value; invalidateResults(); syncMap();};
+  bearingInput.onchange = () => {if (analysisEngaged) analyse({fit:false});};
+  const bearingBox = node("div", null, "bearing-field");
+  const aim = button("Aim", () => aimBearing(o), msg("Set bearing for {0} on the map", o.id));
+  aim.id = "aim-" + o.key;
+  aim.disabled = !o.position;
+  bearingBox.append(labelField("Bearing (° true)", bearingInput), aim);
   const time = inputField("datetime-local", o.time, {step:1});
   time.oninput = () => {o.time = time.value; invalidateResults();};
-  fields.append(labelField("Bearing (° true)", bearingInput), labelField("Date and time (UTC)", time));
+  fields.append(bearingBox, labelField("Date and time (UTC)", time));
+  const ranges = node("div", null, "observer-ranges");
+  ranges.id = "ranges-" + o.key;
   const details = node("details");
+  details.id = "measurements-" + o.key;
   details.open = o.detailsOpen;
   details.ontoggle = () => {o.detailsOpen = details.open;};
   details.append(node("summary", "Optional measurements"));
-  const grid = node("div", null, "fieldgrid");
   const formatSelect = selectOptions(coordinateFormats, o.positionFormat);
   formatSelect.onchange = () => {
     o.positionFormat = formatSelect.value;
     if (o.source === "Coordinate" || !o.source) {
       o.position = null;
+      invalidateResults();
       resolve();
     }
-    invalidateResults();
     syncMap();
   };
-  grid.append(labelField("Position format", formatSelect));
-  for (const [key, title, min, max] of extras) {
-    const type = key === "notes" ? "textarea" : min === undefined ? "text" : "number";
-    const field = inputField(type, o[key], type === "number" ? {min, max, step:"any"} : {maxLength:key === "notes" ? 12000 : 500});
-    field.oninput = () => {o[key] = field.value; invalidateResults();};
-    const label = labelField(title, field);
-    if (key === "notes") label.classList.add("row-wide");
-    grid.append(label);
+  for (const [name, entries] of measurementSets) {
+    const group = node("fieldset", null, "measurement-set");
+    const grid = node("div", null, "fieldgrid");
+    if (name === "Bearing and position quality") {
+      const format = labelField("Position format", formatSelect);
+      format.classList.add("row-wide");
+      grid.append(format);
+    }
+    for (const [key, title, min, max] of entries) {
+      if (key === "referencePositionInput") {
+        grid.append(referencePositionField(o, title));
+        continue;
+      }
+      grid.append(measurementInput(o, key, title, min, max));
+    }
+    if (name === "Elevation angle and object range") {
+      const range = node("output", null, "range-note row-wide");
+      range.id = "object-range-" + o.key;
+      grid.append(range);
+    }
+    if (name === "Reference object and range") {
+      const range = node("output", null, "range-note row-wide");
+      range.id = "reference-range-" + o.key;
+      grid.append(range);
+    }
+    group.append(node("legend", name), grid);
+    details.append(group);
   }
-  details.append(grid);
-  box.append(top, positionRow, count, fields, details);
+  details.append(measurementInput(o, "notes", "Notes"));
+  box.append(top, positionRow, count, fields, ranges, details);
   return box;
+}
+
+function measurementInput(o, key, title, min, max) {
+  const type = key === "notes" ? "textarea" : min === undefined ? "text" : "number";
+  const field = inputField(type, o[key], type === "number" ? {min, max, step:"any"} : {maxLength:key === "notes" ? 12000 : 500});
+  field.oninput = () => {
+    o[key] = field.value;
+    if (key === "referenceObject") syncMap();
+    if (key === "bearingUncertainty" || key === "positionUncertainty") {invalidateResults(); syncMap();}
+  };
+  const label = labelField(title, field);
+  if (type !== "number") label.classList.add("row-wide");
+  return label;
+}
+
+function referencePositionField(o, title) {
+  const container = node("div", null, "row-wide");
+  const row = node("div", null, "positions");
+  const input = inputField("text", o.referencePositionInput, {
+    id:"reference-position-" + o.key, placeholder:"Coordinates or place", autocomplete:"off", spellcheck:false, maxLength:350
+  });
+  const status = node("div", null, "lookup");
+  status.id = "reference-lookup-" + o.key;
+  const apply = (p, _source, raw) => setReferencePosition(o, p, raw);
+  const resolve = () => {
+    if (o.referencePosition || !input.value.trim()) return;
+    tryPosition(input.value, "Auto", apply, status);
+  };
+  input.oninput = () => {o.referencePositionInput = input.value; o.referencePosition = null; status.replaceChildren(); syncMap();};
+  input.onchange = resolve;
+  input.onkeydown = event => {if (event.key === "Enter") {event.preventDefault(); resolve();}};
+  row.append(labelField(title, input),
+    button("Map", () => startMapSelection(msg("Choose the reference object for {0} on the map", o.id), p => setReferencePosition(o, p), {key:o.key}),
+      msg("Choose reference position for {0} on map", o.id)),
+    button("×", () => setReferencePosition(o, null), msg("Clear reference position for {0}", o.id)));
+  container.append(row, status);
+  return container;
+}
+
+function setReferencePosition(o, p, raw) {
+  o.referencePosition = p;
+  o.referencePositionInput = p ? raw || decimal(p) : "";
+  const field = $("reference-position-" + o.key);
+  if (field) field.value = o.referencePositionInput;
+  $("reference-lookup-" + o.key)?.replaceChildren();
+  syncMap();
+}
+
+function observerRanges(o, position = o.position) {
+  return {
+    referenceRangeM:validPoint(position) && validPoint(o.referencePosition) ? distance(position, o.referencePosition) : null,
+    resultRangeM:validPoint(position) && analysisResult?.estimate ? distance(position, analysisResult.estimate) : null
+  };
+}
+
+function renderObserverRanges() {
+  for (const o of observers) {
+    const {referenceRangeM, resultRangeM} = observerRanges(o);
+    const reference = referenceRangeM === null ? "" : msg("To reference {0}", distText(referenceRangeM));
+    const result = resultRangeM === null ? "" : msg("To intersection {0}", distText(resultRangeM));
+    const summary = $("ranges-" + o.key);
+    if (summary) summary.replaceChildren(...[reference,result].filter(Boolean).map(label => node("span",label)));
+    const refField = $("reference-range-" + o.key), resultField = $("object-range-" + o.key);
+    if (refField) refField.textContent = reference ? msg("Map range {0}", distText(referenceRangeM)) : t("Map range appears after both positions are set.");
+    if (resultField) resultField.textContent = result ? msg("Calculated range to intersection {0}", distText(resultRangeM)) : t("Calculated range appears when a crossing is available.");
+  }
 }
 
 function collectGPS(o) {
   const target = $("lookup-" + o.key);
   const error = () => {
     const info = $("lookup-" + o.key);
-    if (info) {info.className = "lookup"; info.textContent = "Device location unavailable. Enter coordinates or choose a map point.";}
+    if (info) {info.className = "lookup"; info.textContent = t("Device location unavailable. Enter coordinates or choose a map point.");}
   };
   if (!navigator.geolocation) {error(); return;}
   const before = o.positionInput;
-  target.textContent = "Requesting device location…";
+  target.textContent = t("Requesting device location…");
   navigator.geolocation.getCurrentPosition(({coords}) => {
     if (!observers.includes(o) || o.positionInput !== before) return;
     const p = point(coords.latitude, coords.longitude, coords.accuracy);
@@ -48011,45 +48643,179 @@ function collectGPS(o) {
 }
 
 function startPick(o) {
-  choosing = o;
-  $("map").classList.add("choosing");
-  if (mobile.matches) shown(false);
-  mapNotice("Choose " + o.id + "’s position on the map · Esc cancels", true);
+  startMapSelection(msg("Choose {0}’s position on the map", o.id),
+    p => handleSelectPosition(o, {...p,accuracy:mapPointAccuracy(p)}, "Map point", decimal(p)), {key:o.key});
 }
+
+function startMapSelection(message, apply, {key, moving, restore} = {}) {
+  if (choosing) cancelPick(true);
+  const wasOpen = mobile.matches && !$("sidebar").hidden;
+  choosing = {key, apply, moving, restore, wasOpen};
+  $("map").classList.add("choosing");
+  $("cancelPick").hidden = false;
+  if (wasOpen) shown(false);
+  mapNotice(msg("{0} · Esc cancels", message), true);
+}
+
 function cancelPick(reopen = false) {
-  if (!choosing) return;
+  const selection = choosing;
+  if (!selection) return;
   choosing = null;
   $("map").classList.remove("choosing");
+  $("cancelPick").hidden = true;
+  preview.setLatLngs([]);
   mapNotice("");
-  if (reopen && mobile.matches) shown(true);
+  if (reopen) restoreAfterPick(selection);
 }
-map.on("click", e => {
-  const p = point(e.latlng.lat, wrapLongitude(e.latlng.lng));
+
+function restoreAfterPick(selection) {
+  if (selection.wasOpen) shown(true);
+  selection.restore?.();
+}
+
+const pointFromMap = ll => point(ll.lat, wrapLongitude(ll.lng));
+function mapPointAccuracy(p) {
+  return Math.max(5, 4 * Math.cos(p.lat * RAD) * 2 * Math.PI * 6378137 / (256 * map.getZoomScale(map.getZoom(), 0)));
+}
+
+function pickMapPoint(latlng) {
+  const p = pointFromMap(latlng);
   displayPointer(p);
-  if (!choosing) return;
   const selection = choosing;
-  const accuracy = Math.max(5, 4 * Math.cos(p.lat * RAD) * 2 * Math.PI * 6378137 / (256 * map.getZoomScale(map.getZoom(), 0)));
-  cancelPick(true);
-  handleSelectPosition(selection, {...p, accuracy}, "Map point", decimal(p));
-});
+  if (!selection) return;
+  if (selection.apply(p) === false) return;
+  cancelPick();
+  restoreAfterPick(selection);
+}
+map.on("click", e => pickMapPoint(e.latlng));
+map.on("mousemove", e => choosing?.moving?.(pointFromMap(e.latlng)));
+$("cancelPick").onclick = () => cancelPick(true);
 addEventListener("keydown", e => {if (e.key === "Escape" && choosing) cancelPick(true);});
+
+function aimBearing(o) {
+  if (!o.position) return;
+  const writeHeading = p => {
+    if (distance(o.position, p) < 2) {
+      mapNotice(t("Choose a point away from the observer."), true);
+      return false;
+    }
+    setBearing(o, p);
+    mapMeasurementChanged();
+  };
+  startMapSelection(msg("Click the map in the bearing direction for {0}", o.id), writeHeading, {
+    key:o.key, moving:p => {
+      preview.setStyle({color:o.color});
+      preview.setLatLngs([ll(o.position), localLatLng(o.position, p)]);
+    }
+  });
+}
+
+function setBearing(o, p) {
+  if (distance(o.position, p) < 2) return;
+  o.bearing = String(wrapAngle(Math.round(bearing(o.position, p) * 10) / 10));
+  const field = $("bearing-" + o.key);
+  if (field) field.value = o.bearing;
+}
+
+function mapMeasurementChanged() {
+  if (analysisEngaged) analyse({fit:false});
+  else {invalidateResults(); syncMap();}
+}
+
+function localLatLng(origin, p) {
+  return [centerLatitude(p.lat), origin.lon + wrapLongitude(p.lon - origin.lon)];
+}
+
+function handlePoint(o, angle) {
+  const origin = map.latLngToContainerPoint(ll(o.position));
+  const extent = map.getSize();
+  const direction = L.point(Math.sin(angle * RAD), -Math.cos(angle * RAD));
+  const available = (origin, side, delta) => delta > 0.000001 ? (side - 14 - origin) / delta : delta < -0.000001 ? (14 - origin) / delta : Infinity;
+  const length = clamp(Math.min(96, available(origin.x, extent.x, direction.x), available(origin.y, extent.y, direction.y)), 25, 96);
+  const nearby = pointFromMap(map.containerPointToLatLng(origin.add(direction.multiplyBy(length))));
+  return destination(o.position, angle, distance(o.position, nearby));
+}
+
+function syncBearingHandle(o, angle) {
+  let handle = bearingHandles.get(o.key);
+  const endpoint = draggedBearing === o.key && handle ? pointFromMap(handle.getLatLng()) : handlePoint(o, angle);
+  const label = msg("Drag to change bearing for {0}", o.id);
+  if (!handle) {
+    handle = L.marker(ll(endpoint), {draggable:true, zIndexOffset:110, icon:L.divIcon({
+      className:"bearing-handle", html:'<span aria-hidden="true">➤</span>', iconSize:[25,25], iconAnchor:[12.5,12.5]
+    })}).addTo(obsOverlay);
+    handle.on("click", e => {if (choosing) pickMapPoint(e.latlng);});
+    handle.on("dragstart", () => {draggedBearing = o.key; invalidateResults();});
+    handle.on("drag", () => {
+      setBearing(o, pointFromMap(handle.getLatLng()));
+      syncRays();
+    });
+    handle.on("dragend", () => {
+      setBearing(o, pointFromMap(handle.getLatLng()));
+      draggedBearing = null;
+      mapMeasurementChanged();
+    });
+    handle.bindTooltip(node("span"), {direction:"right",offset:[12,0],className:"marker-label"});
+    bearingHandles.set(o.key, handle);
+  }
+  if (draggedBearing !== o.key) handle.setLatLng(localLatLng(o.position, endpoint));
+  const element = handle.getElement();
+  element.style.setProperty("--observer", o.color);
+  element.style.setProperty("--bearing-rotation", (angle - 90) + "deg");
+  element.setAttribute("aria-label", label);
+  handle.setTooltipContent(node("span", label + " · " + fmt(angle, 1) + "°"));
+  return endpoint;
+}
+
+function syncReferences() {
+  const unused = new Set(references.keys());
+  refGroup.clearLayers();
+  for (const o of observers) {
+    if (!validPoint(o.referencePosition)) continue;
+    unused.delete(o.key);
+    let marker = references.get(o.key);
+    if (!marker) {
+      marker = L.marker(ll(o.referencePosition), {draggable:true, zIndexOffset:55, icon:L.divIcon({
+        className:"reference-pin", html:'<span aria-hidden="true">◇</span>', iconSize:[24,24], iconAnchor:[12,12]
+      })}).addTo(obsOverlay);
+      marker.bindTooltip(node("span"), {direction:"right",offset:[12,0],className:"marker-label"});
+      marker.on("dragend", () => setReferencePosition(o, pointFromMap(marker.getLatLng())));
+      marker.on("click", e => {
+        if (choosing) {pickMapPoint(e.latlng); return;}
+        shown(true);
+        const details = $("measurements-" + o.key);
+        if (details) {details.open = true; $("reference-position-" + o.key)?.focus();}
+      });
+      references.set(o.key, marker);
+    }
+    marker.setLatLng(ll(o.referencePosition));
+    const label = [o.referenceObject || t("Reference object"), o.id].join(" · ");
+    marker.getElement()?.setAttribute("aria-label", label);
+    const range = observerRanges(o).referenceRangeM;
+    marker.setTooltipContent(node("span", label + (range === null ? "" : " · " + distText(range))));
+    if (o.position) L.polyline([ll(o.position),localLatLng(o.position,o.referencePosition)],
+      {color:darkTheme ? "#dca55e" : "#a46b30",weight:1.6,dashArray:"5 5",interactive:false}).addTo(refGroup);
+  }
+  for (const key of unused) {references.get(key).remove(); references.delete(key);}
+}
 
 function syncMap() {
   const unused = new Set(marks.keys());
-  rayGroup.clearLayers();
-  const rows = observers.filter(o => validPoint(o.position));
   for (const [i, o] of observers.entries()) {
+    const aim = $("aim-" + o.key);
+    if (aim) aim.disabled = !validPoint(o.position);
     if (!validPoint(o.position)) continue;
     unused.delete(o.key);
     let marker = marks.get(o.key);
     if (!marker) {
-      marker = L.marker(ll(o.position), {draggable:true, alt:"Observer position", icon:L.divIcon({
+      marker = L.marker(ll(o.position), {draggable:true, icon:L.divIcon({
         className:"observer-pin", html:String(i + 1), iconSize:[24,24], iconAnchor:[12,12]
       })}).addTo(obsOverlay);
-      marker.bindTooltip(node("span", o.id), {direction:"right", offset:[12,0], className:"marker-label"});
+      marker.bindTooltip(node("span"), {direction:"right", offset:[12,0], className:"marker-label"});
+      marker.on("click", e => {if (choosing) pickMapPoint(e.latlng);});
       marker.on("dragend", () => {
-        const p = marker.getLatLng();
-        handleSelectPosition(o, point(p.lat, wrapLongitude(p.lng), null), "Dragged map point");
+        const p = pointFromMap(marker.getLatLng());
+        handleSelectPosition(o, {...p,accuracy:mapPointAccuracy(p)}, "Dragged map point");
         displayPointer(o.position);
       });
       marks.set(o.key, marker);
@@ -48059,37 +48825,51 @@ function syncMap() {
     if (element) {
       element.textContent = String(i + 1);
       element.style.background = o.color;
-      element.setAttribute("aria-label", o.id || "Observer " + (i + 1));
+      element.style.color = darkTheme ? "#152d3a" : "#fff";
+      element.setAttribute("aria-label", o.id || t("Observer") + " " + (i + 1));
     }
     marker.setTooltipContent(node("span", o.id));
-    const b = textNumber(o.bearing);
-    if (!number(b) || b < 0 || b > 360) continue;
-    const extent = analysisResult?.estimate ? distance(o.position, analysisResult.estimate) * 1.25 :
-      rows.length > 1 ? clamp(2 * Math.max(...rows.map(other => distance(o.position, other.position))), 2000, 50000) : 10000;
-    const rayEnd = destination(o.position, b, extent);
-    const draw = [o.position];
-    for (let j = 1; j <= 6; j++) draw.push(destination(o.position, b, extent * j / 6));
-    const unwrapped = draw.map(p => [centerLatitude(p.lat), o.position.lon + wrapLongitude(p.lon - o.position.lon)]);
-    L.polyline(unwrapped, {color:o.color, weight:2, opacity:.86, interactive:false}).addTo(rayGroup);
+  }
+  for (const key of unused) {marks.get(key).remove(); marks.delete(key);}
+  syncReferences();
+  syncRays();
+  renderObserverRanges();
+}
+
+function syncRays() {
+  rayGroup.clearLayers();
+  const rows = observers.filter(o => validPoint(o.position));
+  const unused = new Set(bearingHandles.keys());
+  for (const o of rows) {
+    const angle = textNumber(o.bearing);
+    if (!number(angle) || angle < 0 || angle > 360) continue;
+    unused.delete(o.key);
+    const handle = syncBearingHandle(o, angle);
+    const fitted = analysisResult?.estimate;
+    const defaultLength = rows.length > 1 ? clamp(2 * Math.max(...rows.map(other => distance(o.position, other.position))), 2000, 50000) : 10000;
+    const extent = Math.max(distance(o.position, handle), fitted ? distance(o.position, fitted) * 1.25 : defaultLength);
+    const draw = Array.from({length:7}, (_, j) => localLatLng(o.position, destination(o.position, angle, extent * j / 6)));
+    L.polyline(draw, {color:o.color, weight:2.2, opacity:.9, interactive:false}).addTo(rayGroup);
     const uncertainty = textNumber(o.bearingUncertainty);
     if (analysisResult || number(uncertainty) && uncertainty > 0 && uncertainty <= 60) {
       const half = number(uncertainty) && uncertainty >= 0 && uncertainty <= 60 ? uncertainty : 3;
       const sector = [ll(o.position)];
-      for (let k = -5; k <= 5; k++) {
-        const end = destination(o.position, b + half * k / 5, distance(o.position, rayEnd));
-        sector.push([centerLatitude(end.lat), o.position.lon + wrapLongitude(end.lon - o.position.lon)]);
-      }
+      for (let k = -5; k <= 5; k++) sector.push(localLatLng(o.position, destination(o.position, angle + half * k / 5, extent)));
       L.polygon(sector, {color:o.color, weight:0, fillOpacity:.11, interactive:false}).addTo(rayGroup);
     }
   }
-  for (const key of unused) {marks.get(key).remove(); marks.delete(key);}
+  for (const key of unused) {bearingHandles.get(key).remove(); bearingHandles.delete(key);}
 }
+map.on("zoomend moveend resize", syncRays);
 
 function invalidateResults() {
   if (!analysisResult) return;
   analysisResult = null; analysisTime = null;
   resultGroup.clearLayers();
-  $("results").replaceChildren(node("p", "Observations changed. Run the analysis again.", "hint"));
+  analysisDisplay = "Observations changed. Run the analysis again.";
+  lastAnalysisErrors = [];
+  renderResults();
+  renderObserverRanges();
 }
 
 function rowValidation(o) {
@@ -48097,7 +48877,7 @@ function rowValidation(o) {
   for (const [key, title, min, max] of extras) {
     const v = (o[key] || "").trim();
     values[key] = min === undefined ? v : v === "" ? null : textNumber(v);
-    if (min !== undefined && v && (!number(values[key]) || values[key] < min || values[key] > max)) throw Error("Check " + title.toLowerCase() + ".");
+    if (min !== undefined && v && (!number(values[key]) || values[key] < min || values[key] > max)) throw Error(msg("Check {0}.", t(title)));
   }
   const id = o.id?.trim();
   if (!id) throw Error("Enter an observer ID.");
@@ -48126,10 +48906,10 @@ function resultLines(result) {
   const {estimate, strongestAngle, baseline, semiMajor, semiMinor, distances} = result;
   const accuracy = semiMajor > 2500 ? 2 : semiMajor > 250 ? 3 : semiMajor > 25 ? 4 : 5;
   return [
-    "Approximate position " + decimal(estimate, accuracy),
-    "Sensitivity ellipse, semi-axes ≈ " + distText(semiMajor) + " × " + distText(semiMinor),
-    "Best crossing angle " + fmt(strongestAngle, 1) + "° · Widest baseline " + distText(baseline),
-    ...distances.map(d => d.id + " · Range " + distText(d.rangeM) + " · Lateral residual " + distText(d.offsetM))
+    msg("Approximate position {0}", decimal(estimate, accuracy)),
+    msg("Sensitivity ellipse, semi-axes ≈ {0} × {1}", distText(semiMajor), distText(semiMinor)),
+    msg("Best crossing angle {0}° · Widest baseline {1}", fmt(strongestAngle, 1), distText(baseline)),
+    ...distances.map(d => msg("{0} · Range {1} · Lateral residual {2}", d.id, distText(d.rangeM), distText(d.offsetM)))
   ];
 }
 
@@ -48152,48 +48932,62 @@ function drawResult() {
   if (!analysisResult?.estimate) return;
   const p = analysisResult.estimate;
   L.polygon(ellipseRing(analysisResult).map(([lon, lat]) => [centerLatitude(lat), p.lon + wrapLongitude(lon - p.lon)]),
-    {color:"#6d5425", weight:2, dashArray:"5 4", fillOpacity:.13}).bindTooltip("Input sensitivity · illustrative").addTo(resultGroup);
-  L.circleMarker(ll(p), {radius:5.5, color:"#fff", weight:2, fillColor:"#533e25", fillOpacity:1})
-    .bindTooltip("Approximate intersection").addTo(resultGroup);
+    {color:darkTheme ? "#edbb7a" : "#6d5425", weight:2, dashArray:"5 4", fillOpacity:.13}).bindTooltip(t("Input sensitivity · illustrative")).addTo(resultGroup);
+  L.circleMarker(ll(p), {radius:5.5, color:"#fff", weight:2, fillColor:darkTheme ? "#eabe84" : "#533e25", fillOpacity:1})
+    .bindTooltip(t("Approximate intersection")).addTo(resultGroup);
 }
 
 function fitObservations() {
-  const points = observers.filter(o => o.position).map(o => ll(o.position));
+  const points = observers.flatMap(o => [o.position, o.referencePosition].filter(validPoint).map(ll));
   if (!points.length) {home(); return;}
   if (analysisResult?.estimate) points.push(ll(analysisResult.estimate));
   const reference = points[0][1];
   map.fitBounds(points.map(([lat, lon]) => [lat, reference + wrapLongitude(lon - reference)]), {padding:[58,64], maxZoom:13, animate:false});
 }
 
-function analyse() {
+function analyse({fit = true} = {}) {
   const errors = [], rows = [];
   for (const [i, o] of observers.entries()) {
     const blank = !o.position && !o.positionInput && !o.bearing && !o.time && extras.every(([key]) => !o[key]);
     if (blank) continue;
     try {rows.push(rowValidation(o));}
-    catch (error) {errors.push((o.id || "Observer " + (i + 1)) + " · " + error.message);}
+    catch (error) {errors.push((o.id || t("Observer") + " " + (i + 1)) + " · " + t(error.message));}
   }
   if (new Set(rows.map(r => r.id.toLowerCase())).size !== rows.length) errors.push("Use distinct observer IDs.");
   if (rows.length < 2) errors.push("At least two complete observations are required.");
+  lastAnalysisErrors = errors;
   if (errors.length) {
-    analysisResult = null; analysisTime = null;
-    drawResult(); syncMap();
-    $("results").replaceChildren(listItems(errors, "warn"));
+    analysisResult = null;
+    analysisTime = null;
+  } else {
+    analysisEngaged = true;
+    analysisResult = crossbearing(rows);
+    analysisTime = new Date().toISOString();
+  }
+  drawResult();
+  syncMap();
+  renderResults();
+  if (fit && analysisResult?.estimate) fitObservations();
+}
+
+function renderResults() {
+  if (lastAnalysisErrors.length) {
+    $("results").replaceChildren(listItems(lastAnalysisErrors, "warn"));
     return;
   }
-  analysisResult = crossbearing(rows);
-  analysisTime = new Date().toISOString();
-  drawResult(); syncMap();
+  if (!analysisResult) {
+    $("results").replaceChildren(node("p", analysisDisplay, "hint"));
+    return;
+  }
   const [coords, ...details] = resultLines(analysisResult);
   $("results").replaceChildren(
     node("p", coords ? "Geometric estimate" : "No reliable intersection", "result-kicker"),
     ...(coords ? [node("p", coords, "result-data"), listItems(details)] : []),
     listItems(analysisResult.warnings, "warn")
   );
-  if (analysisResult.estimate) fitObservations();
 }
 
-$("analysis").onclick = analyse;
+$("analysis").onclick = () => analyse();
 $("fit").onclick = fitObservations;
 $("addObserver").onclick = () => {
   const o = newObserver();
@@ -48209,20 +49003,23 @@ function replaceObservers(data) {
   while (observers.length < 2) observers.push(newObserver());
   analysisResult = null;
   analysisTime = null;
+  analysisEngaged = false;
+  analysisDisplay = "Requires two complete observations.";
+  lastAnalysisErrors = [];
   drawResult();
-  $("results").replaceChildren(node("p", "Requires two complete observations.", "hint"));
+  renderResults();
   renderObservers();
 }
 
 $("demo").onclick = () => {
   const filled = observers.some(o => o.position || o.positionInput || o.bearing || o.time || extras.some(([key]) => o[key]));
-  if (filled && !confirm("Replace the current observations with the synthetic example?")) return;
+  if (filled && !confirm(t("Replace the current observations with the synthetic example?"))) return;
   const estimate = point(53.898, 8.595);
   const positions = [point(53.861, 8.686, 10), point(53.81, 8.542, 10)];
   replaceObservers(positions.map((p, i) => ({
-    id:"Observer " + (i + 1), position:p, source:"Synthetic example", positionInput:decimal(p),
+    position:p, source:"Synthetic example", positionInput:decimal(p),
     bearing:bearing(p, estimate).toFixed(1), bearingUncertainty:"2", time:"2025-05-10T12:20:0" + (i * 2),
-    notes:"Synthetic test observation."
+    notes:t("Synthetic test observation.")
   })));
   analyse();
 };
@@ -48235,7 +49032,7 @@ function savedReport() {
       catch {}
     }
     const raw = Object.fromEntries(rawKeys.map(k => [k, o[k] ?? ""]));
-    return {...raw, time:asLocalUTC(String(raw.time)) ? asLocalUTC(String(raw.time)) + "Z" : raw.time, position:position ?? null, source:o.source ?? (position ? "Coordinate" : "")};
+    return {...raw, referencePosition:o.referencePosition, ...observerRanges(o, position), time:asLocalUTC(String(raw.time)) ? asLocalUTC(String(raw.time)) + "Z" : raw.time, position:position ?? null, source:o.source ?? (position ? "Coordinate" : "")};
   });
   return {
     format:"crossbearing-observations", version:1, coordinateReference:"WGS84", exportedAt:new Date().toISOString(),
@@ -48256,7 +49053,8 @@ function exportReport(format) {
   const metadata = {analysedAt:report.analysedAt, exportedAt:report.exportedAt, analysis:report.analysis};
   if (format === "json") download(JSON.stringify(report, null, 2), "crossbearing-observations.json", "application/json");
   if (format === "csv") {
-    const rows = report.observations.map(({position, ...raw}) => ({
+    const rows = report.observations.map(({position, referencePosition, ...raw}) => ({
+      referenceLatitude:referencePosition?.lat, referenceLongitude:referencePosition?.lon,
       schema:"crossbearing-1", ...raw, latitude:position?.lat, longitude:position?.lon, positionAccuracy:position?.accuracy,
       analysedAt:report.analysedAt, exportedAt:report.exportedAt,
       method:report.analysis?.method, warnings:report.analysis?.warnings, derivedResult:report.analysis
@@ -48268,6 +49066,11 @@ function exportReport(format) {
       type:"Feature", geometry:position ? {type:"Point", coordinates:[position.lon,position.lat]} : null,
       properties:{...properties, role:"observer", positionAccuracy:position?.accuracy ?? null}
     }));
+    for (const o of report.observations.filter(o => o.referencePosition)) {
+      const {lat, lon} = o.referencePosition;
+      features.push({type:"Feature",geometry:{type:"Point",coordinates:[lon,lat]},
+        properties:{role:"reference object",observerId:o.id,name:o.referenceObject,referenceRangeM:o.referenceRangeM}});
+    }
     if (report.analysis?.estimate) {
       const {lat, lon} = report.analysis.estimate;
       features.push({type:"Feature", geometry:{type:"Point", coordinates:[lon,lat]}, properties:{role:"geometric estimate"}});
@@ -48286,18 +49089,20 @@ function showPrint() {
     const box = node("article");
     box.append(node("h3", o.id || "Observer"));
     const value = [
-      "Position supplied  " + (o.positionInput || "—"),
+      t("Position supplied") + "  " + (o.positionInput || "—"),
       "WGS84              " + (o.position ? decimal(o.position) : "—"),
-      "Position source    " + (o.source || "—"),
+      t("Position source") + "  " + (t(o.source) || "—"),
       "UTC                " + (o.time || "—"),
-      "True bearing (°)   " + (o.bearing || "—"),
-      ...extras.filter(([k]) => o[k]).map(([k,label]) => label + "  " + o[k])
+      t("True bearing (°)") + "  " + (o.bearing || "—"),
+      ...extras.filter(([k]) => o[k]).map(([k,label]) => t(label) + "  " + o[k]),
+      ...(o.referenceRangeM == null ? [] : [msg("To reference {0}", distText(o.referenceRangeM))]),
+      ...(o.resultRangeM == null ? [] : [msg("To intersection {0}", distText(o.resultRangeM))])
     ];
     box.append(node("pre", value.join("\n")));
     return box;
   });
   $("printout").replaceChildren(node("h1", "CROSSBEARING · Observation report"),
-    node("p","Exported " + report.exportedAt + (report.analysedAt ? " · Analysed " + report.analysedAt : "")),
+    node("p",msg("Exported {0}", report.exportedAt) + (report.analysedAt ? " · " + msg("Analysed {0}", report.analysedAt) : "")),
     ...reports, node("h2","Geometric analysis"),
     node("p", report.analysis?.method || (report.analysis ? "A stable intersection could not be calculated." : "No analysis recorded.")),
     listItems(resultLines(report.analysis)), listItems(report.analysis?.warnings || []));
@@ -48338,7 +49143,9 @@ function importObservations(source) {
     if (!row || typeof row !== "object") throw Error("Rows must be objects or CSV records.");
     const restored = row.schema === "crossbearing-1" ? Object.fromEntries(Object.entries(row).map(([k,v]) =>
       [k, typeof v === "string" && /^'\s*[=+@-]/.test(v) ? v.slice(1) : v])) : row;
-    return {...restored, position:validPoint(row.position) ? row.position : importedPosition(restored)};
+    const ref = {lat:textNumber(row.referenceLatitude),lon:textNumber(row.referenceLongitude)};
+    return {...restored, position:validPoint(row.position) ? row.position : importedPosition(restored),
+      referencePosition:validPoint(row.referencePosition) ? row.referencePosition : validPoint(ref) ? ref : null};
   });
   else if (source?.format === "crossbearing-observations" && Array.isArray(source.observations)) list = source.observations;
   else if (source?.type === "FeatureCollection" && Array.isArray(source.features)) list = source.features
@@ -48394,7 +49201,7 @@ function importMap(source) {
 }
 
 function showDialog(title, content) {
-  $("dialogTitle").textContent = title;
+  $("dialogTitle").textContent = t(title);
   $("dialogBody").replaceChildren(content);
   if (!$("dialog").open) $("dialog").showModal();
 }
@@ -48460,28 +49267,28 @@ $("import").onclick = () => {
       const content = (await selected.text()).replace(/^\uFEFF/,"").trim();
       const source = /^[\[{]/.test(content) ? JSON.parse(content) : csvRows(content);
       if (target === "obs") {
-        if (observers.some(o => o.position || o.positionInput || o.bearing || o.time || extras.some(([key]) => o[key])) && !confirm("Replace the current observations with the imported records?")) return;
+        if (observers.some(o => o.position || o.positionInput || o.bearing || o.time || extras.some(([key]) => o[key])) && !confirm(t("Replace the current observations with the imported records?"))) return;
         importObservations(source);
-        outcome.textContent = "Observations imported. Analyse to calculate a new fit.";
+        outcome.textContent = t("Observations imported. Analyse to calculate a new fit.");
       } else if (target === "addr") {
-        outcome.textContent = fmt(importAddresses(source)) + " address entries loaded for this session.";
+        outcome.textContent = msg("{0} address entries loaded for this session.", fmt(importAddresses(source)));
       } else {
         importMap(source);
-        outcome.textContent = "Local map overlay added.";
+        outcome.textContent = t("Local map overlay added.");
       }
-    } catch (error) {outcome.textContent = error.message;}
+    } catch (error) {outcome.textContent = t(error.message);}
     finally {file.value = "";}
   };
   body.append(labelField("Import as", type), labelField("Local file", file),
     node("p", "Address CSV or point GeoJSON can include place, postal code, street, house number, latitude and longitude.", "hint"),
     outcome, button("Clear address directory and overlay", () => {
-      addressBook = []; importedLayer.clearLayers(); outcome.textContent = "Imported address and map layers cleared.";
+      addressBook = []; importedLayer.clearLayers(); outcome.textContent = t("Imported address and map layers cleared.");
     }));
   showDialog("Import", body);
 };
 
 $("reset").onclick = () => {
-  if (!confirm("Clear all observations and imported map and address data?")) return;
+  if (!confirm(t("Clear all observations and imported map and address data?"))) return;
   replaceObservers([]);
   addressBook = []; importedLayer.clearLayers();
   toggleSeamarks(false); chooseLayer("offline");
@@ -48511,7 +49318,7 @@ function validatedProfile(raw) {
   const values = {};
   for (const [key, label,, low, high] of calibrationFields) {
     const v = textNumber(raw[key]);
-    if (!number(v) || v < low || v > high) throw Error("Check " + label.toLowerCase() + ".");
+    if (!number(v) || v < low || v > high) throw Error(msg("Check {0}.", t(label)));
     values[key] = v;
   }
   return values;
@@ -48521,7 +49328,7 @@ let calibration = null;
 try {const raw = localStorage.getItem(profileKey); if (raw) calibration = validatedProfile(JSON.parse(raw));}
 catch {}
 const cal = k => (calibration ?? calibrationDefaults)[k];
-const calText = () => calibration ? "Personal calibration is active." : "Typical adult defaults are shown. Enter your measurements for a better estimate.";
+const calText = () => t(calibration ? "Personal calibration is active." : "Typical adult defaults are shown. Enter your measurements for a better estimate.");
 
 const svgNS = "http://www.w3.org/2000/svg";
 function diagram(kind) {
@@ -48547,7 +49354,7 @@ function diagram(kind) {
     },
     thumb:{
       alt:"Left-eye and right-eye sightlines pass through the thumb and diverge towards the reference",
-      ground:"M25 56H432",shape:"M30 44V68 M160 44V68 M389 20V92",rays:"M30 44 389 89 M30 68 389 23",
+      ground:"M25 56H432",shape:"M30 44V68 M160 44V68 M389 20V92",rays:"M30 44 160 56 389 77 M30 68 160 56 389 35",
       labels:[[15,35,"Eyes"],[143,37,"Thumb"],[342,14,"Reference"],[392,60,"Shift"],[63,95,"Arm distance"]]
     },
     horizon:{
@@ -48568,15 +49375,15 @@ function diagram(kind) {
     svg.append(el);
     return el;
   };
-  svg.setAttribute("aria-label", d.alt);
+  svg.setAttribute("aria-label", t(d.alt));
   make("path", {d:d.ground, fill:"none", stroke:"#94aaaf", "stroke-width":1.2});
   make("path", {d:d.rays, fill:"none", stroke:"#247b70", "stroke-width":1.5, "stroke-dasharray":"4 3"});
   make("path", {d:d.shape, fill:"none", stroke:"#233e52", "stroke-width":2});
-  d.labels.forEach(([x,y,t]) => {make("text", {x,y,fill:"#304e5c","font-size":10.5,"font-family":"system-ui"}).textContent = t;});
+  d.labels.forEach(([x,y,label]) => {make("text", {x,y,fill:"#304e5c","font-size":10.5,"font-family":"system-ui"}).textContent = t(label);});
   return svg;
 }
 
-function formTool(name, intro, art, fields, compute) {
+function formTool(name, intro, art, fields, compute, bindRanges) {
   const wrapper = node("div"), form = node("form"), grid = node("div", null, "fieldgrid");
   const controls = {};
   wrapper.append(node("p", intro, "hint"));
@@ -48587,8 +49394,22 @@ function formTool(name, intro, art, fields, compute) {
       inputField(type, value, type === "number" ? {min:min ?? "",max:max ?? "",step:"any"} : {placeholder:placeholder || "",spellcheck:false});
     controls[key] = el;
     const entry = labelField(title, el);
-    if (wide) entry.classList.add("row-wide");
-    grid.append(entry);
+    if (f.mapPick) {
+      const row = node("div", null, "positions row-wide");
+      const choose = button("Map", () => {
+        const dialog = $("dialog");
+        dialog.close();
+        startMapSelection(msg("Choose a map point for {0}", t(title)), p => {
+          el.value = decimal(p);
+          el.dispatchEvent(new Event("input",{bubbles:true}));
+        }, {restore:() => {dialog.showModal(); choose.focus();}});
+      }, msg("Choose a map point for {0}", t(title)));
+      row.append(entry, choose);
+      grid.append(row);
+    } else {
+      if (wide) entry.classList.add("row-wide");
+      grid.append(entry);
+    }
   }
   const calc = node("button", "Calculate", "primary");
   calc.type = "submit";
@@ -48603,13 +49424,14 @@ function formTool(name, intro, art, fields, compute) {
       const el = controls[key], info = fields.find(f => f.key === key);
       let n = textNumber(el.value);
       if (!el.value && !required && !el.validity.badInput) return null;
-      if (!number(n) || n < (info.min ?? -Infinity) || n > (info.max ?? Infinity)) throw Error("Check " + info.title.toLowerCase() + ".");
+      if (!number(n) || n < (info.min ?? -Infinity) || n > (info.max ?? Infinity)) throw Error(msg("Check {0}.", t(info.title)));
       return n;
     };
     try {result.textContent = compute(take, key => controls[key].value.trim()); result.classList.remove("lookup");}
-    catch (error) {result.textContent = error.message; result.classList.add("lookup");}
+    catch (error) {result.textContent = t(error.message); result.classList.add("lookup");}
   };
-  form.addEventListener("input", () => {result.hidden = true;});
+  const updateRanges = bindRanges?.(controls);
+  form.addEventListener("input", () => {result.hidden = true; updateRanges?.();});
   form.append(grid, calc, result);
   wrapper.append(form);
   showDialog(name, wrapper);
@@ -48617,14 +49439,14 @@ function formTool(name, intro, art, fields, compute) {
 
 const nField = (key, title, value, min, max) => ({key,title,value,min,max});
 const sField = (key, title, choices, value) => ({key,title,choices,value});
-const longField = (key, title, placeholder) => ({key,title,placeholder,type:"text",wide:true});
+const positionField = (key, title, placeholder) => ({key,title,placeholder,type:"text",mapPick:true});
 const degField = (key, title, value) => nField(key, title, value, 0, 360);
 const lengthField = (key, title, value) => nField(key,title,value,.001,1000000);
 const angleUnits = [["deg","Degrees"],["min","Arcminutes"],["mrad","Milliradians"],["mil","NATO mils (6,400/rev)"]];
 const angleFactor = {deg:RAD, min:RAD/60, mrad:.001, mil:2*Math.PI/6400};
 
 function openThumb() {
-  formTool("Thumb Jump", "Hold one thumb steady at arm’s length. Alternate eyes and estimate the lateral shift against known dimensions at the stationary reference. " + calText(), "thumb", [
+  formTool("Thumb Jump", t("Hold one thumb steady at arm’s length. Alternate eyes and estimate the lateral shift against known dimensions at the stationary reference.") + " " + calText(), "thumb", [
     nField("eye","Eye separation (mm)",cal("interocular"),30,105),
     nField("arm","Eye to thumb (cm)",cal("arm"),20,130),
     lengthField("shift","Apparent lateral shift (m)"),
@@ -48632,12 +49454,12 @@ function openThumb() {
   ], (n) => {
     const arm = n("arm") / 100, gap = n("eye") / 1000, shift = n("shift"), error = n("error",false);
     const result = value => arm * (1 + value / gap);
-    return "Estimated range " + meters(result(shift)) + (error != null ? "\nShift interval " + meters(result(Math.max(0,shift-error))) + " to " + meters(result(shift+error)) : "");
+    return msg("Estimated range {0}", meters(result(shift))) + (error != null ? "\n" + msg("Shift interval {0} to {1}", meters(result(Math.max(0,shift-error))), meters(result(shift+error))) : "");
   });
 }
 
 function openHand() {
-  formTool("Hand Angular Scale", "Hold the hand at arm’s length with one eye closed. Measure width across the part used. Several fingers use the index width × count unless you enter the actual combined width. " + calText(), "horizontal", [
+  formTool("Hand Angular Scale", t("Hold the hand at arm’s length with one eye closed. Measure width across the part used. Several fingers use the index width × count unless you enter the actual combined width.") + " " + calText(), "horizontal", [
     sField("part","Hand measure",[["thumb","Thumb"],["finger","Index finger"],["fingers","Several fingers"],["fist","Fist"],["span","Spread hand"]],"thumb"),
     nField("arm","Eye to hand (cm)",cal("arm"),20,130),
     nField("count","Finger count (for several fingers)",2,2,5),
@@ -48648,7 +49470,7 @@ function openHand() {
     if (!Number.isInteger(count)) throw Error("Use a whole number of fingers.");
     const width = custom ?? (part === "fingers" ? cal("finger") * count : cal(part));
     const theta = 2 * Math.atan2(width / 2, n("arm") * 10);
-    return fmt(degrees(theta), 2) + "° / " + fmt(degrees(theta) * 60, 1) + "′ / " + fmt(theta*1000, 1) + " mrad\nWidth used " + fmt(width, 1) + " mm";
+    return fmt(degrees(theta), 2) + "° / " + fmt(degrees(theta) * 60, 1) + "′ / " + fmt(theta*1000, 1) + " mrad\n" + msg("Width used {0} mm", fmt(width, 1));
   });
 }
 
@@ -48670,16 +49492,16 @@ function openReference() {
     nField("eye","Eye height above ground (m)",cal("eye"),0,50000),
     nField("refLevel","Reference ground AMSL (m)",null,-500,9000),
     nField("objectLevel","Measured object ground AMSL (m)",null,-500,9000),
-    longField("observerPos","Observer coordinates (used for distances)","53.85, 8.65"),
-    longField("refPos","Reference coordinates (optional)","53.86, 8.67"),
-    longField("objectPos","Measured object coordinates (optional)","53.88, 8.61")
+    positionField("observerPos","Observer coordinates (used for distances)","53.85, 8.65"),
+    positionField("refPos","Reference coordinates (optional)","53.86, 8.67"),
+    positionField("objectPos","Measured object coordinates (optional)","53.88, 8.61")
   ], (n,v) => {
     const measure = (explicit, pos, label) => {
       const entered = n(explicit, false);
       if (entered != null) return entered;
-      if (!v(pos) || !v("observerPos")) throw Error("Enter the " + label + " distance or supply both positions.");
+      if (!v(pos) || !v("observerPos")) throw Error(label === "reference" ? "Enter the reference distance or supply both positions." : "Enter the measured object distance or supply both positions.");
       const range = distance(asPosition(v("observerPos")),asPosition(v(pos)));
-      if (range < 1) throw Error("The observer and " + label + " positions are less than 1 m apart.");
+      if (range < 1) throw Error(label === "reference" ? "The observer and reference positions are less than 1 m apart." : "The observer and measured object positions are less than 1 m apart.");
       return range;
     };
     const a = measure("refDistance", "refPos", "reference"), b = measure("objectDistance", "objectPos", "measured object");
@@ -48687,18 +49509,31 @@ function openReference() {
     const ref = n("refLevel",false), obj = n("objectLevel",false);
     const calculate = r => referenceHeight(height, r, a, b, number(ground) ? ground + eye : null, ref, obj);
     const est = calculate(ratio);
-    let output = "Estimated height AGL " + meters(est.agl);
-    if (est.amsl != null) output += "\nEstimated top AMSL " + meters(est.amsl);
+    const output = [msg("Estimated height AGL {0}", meters(est.agl))];
+    if (est.amsl != null) output.push(msg("Estimated top AMSL {0}", meters(est.amsl)));
     if (error != null) {
-      const lower = calculate(ratio * (1-error/100));
-      output += "\nRatio interval " + meters(lower.agl);
-      try {output += " to " + meters(calculate(ratio*(1+error/100)).agl);}
-      catch {output += " to an unbounded upper estimate";}
+      const lower = meters(calculate(ratio * (1-error/100)).agl);
+      try {output.push(msg("Ratio interval {0} to {1}", lower, meters(calculate(ratio*(1+error/100)).agl)));}
+      catch {output.push(msg("Ratio interval {0} to an unbounded upper estimate.", lower));}
     }
-    output += "\nRanges used " + distText(a) + " / " + distText(b);
-    if (est.approximate) output += "\nDistance-scaled small-angle estimate. Full terrain inputs are needed for a terrain-corrected height and top AMSL.";
-    if (Math.max(a,b) > 5000) output += "\nAt these distances, curvature and refraction may affect a planar estimate.";
-    return output;
+    output.push(msg("Ranges used {0} / {1}", distText(a), distText(b)));
+    if (est.approximate) output.push(t("Distance-scaled small-angle estimate. Full terrain inputs are needed for a terrain-corrected height and top AMSL."));
+    if (Math.max(a,b) > 5000) output.push(t("At these distances, curvature and refraction may affect a planar estimate."));
+    return output.join("\n");
+  }, controls => {
+    const pairs = [["refDistance","refPos"],["objectDistance","objectPos"]].map(([range,pos]) => {
+      const output = node("output", null, "range-note");
+      controls[range].parentNode.append(output);
+      return [pos,output];
+    });
+    return () => {
+      for (const [pos,output] of pairs) {
+        try {
+          const range = distance(asPosition(controls.observerPos.value.trim()), asPosition(controls[pos].value.trim()));
+          output.textContent = msg("Calculated map range {0}", distText(range));
+        } catch {output.textContent = "";}
+      }
+    };
   });
 }
 
@@ -48728,25 +49563,25 @@ function openVertical() {
           const theta = n("angle") * angleFactor[v("unit")];
           if (theta >= Math.PI/2) throw Error("The measured angle must be below 90°.");
           const range = n("height") / Math.tan(theta);
-          return "Estimated horizontal distance " + meters(range) + " · " + fmt(range/1852, 3) + " NM";
+          return msg("Estimated horizontal distance {0} · {1} NM", meters(range), fmt(range/1852, 3));
         }
         const angle = n("angle"), range = n("distance"), eye = n("eye");
         const obs = n("obs",false), obj = n("object",false);
         const da = n("spread",false), dr = n("rangeSpread",false);
         const out = elevationHeight(angle, range, eye, obs, obj);
-        const lines = ["Top relative to eye " + meters(out.aboveEye)];
-        if (out.amsl != null) lines.push("Top AMSL " + meters(out.amsl));
-        if (out.agl != null) lines.push("Height AGL " + meters(out.agl));
+        const lines = [msg("Top relative to eye {0}", meters(out.aboveEye))];
+        if (out.amsl != null) lines.push(msg("Top AMSL {0}", meters(out.amsl)));
+        if (out.agl != null) lines.push(msg("Height AGL {0}", meters(out.agl)));
         if (!number(out.agl)) lines.push("AGL requires observer and object ground elevations.");
         if (out.agl != null && out.agl < 0) lines.push("The geometry puts the top below the entered ground level. Check the measurements.");
         if ((da || dr) && Math.abs(angle)+ (da || 0) < 90) {
           const options = [angle - (da || 0),angle + (da || 0)].flatMap(a =>
             [Math.max(0, range-(dr || 0)),range+(dr || 0)].map(d => elevationHeight(a,d,eye,obs,obj)));
           const key = number(out.agl) ? "agl" : number(out.amsl) ? "amsl" : "aboveEye";
-          lines.push("Input interval " + meters(Math.min(...options.map(o => o[key]))) + " to " + meters(Math.max(...options.map(o => o[key]))));
+          lines.push(msg("Input interval {0} to {1}", meters(Math.min(...options.map(o => o[key]))), meters(Math.max(...options.map(o => o[key])))));
         } else if (da || dr) lines.push("Uncertainty crosses 90°. A finite height interval cannot be calculated.");
         if (range > 5000) lines.push("Curvature and refraction may affect the result at this range.");
-        return lines.join("\n");
+        return lines.map(t).join("\n");
       });
     elevationTab.setAttribute("aria-pressed",String(height));
     distanceTab.setAttribute("aria-pressed",String(!height));
@@ -48765,7 +49600,7 @@ function openReticle() {
     const theta = n("reading") * n("per") * angleFactor[v("unit")];
     if (theta >= Math.PI) throw Error("Reticle angle must be below 180°.");
     const range = n("size")/(2*Math.tan(theta/2));
-    return "Estimated distance to the measured plane " + meters(range) + " · " + fmt(range/1852, 3) + " NM\nSubtended angle " + fmt(degrees(theta),3) + "°";
+    return msg("Estimated distance to the measured plane {0} · {1} NM", meters(range), fmt(range/1852, 3)) + "\n" + msg("Subtended angle {0}°", fmt(degrees(theta),3));
   });
 }
 
@@ -48778,8 +49613,8 @@ function openHorizon() {
     const r = EARTH * (v("air") === "standard" ? 7/6 : 1);
     const arc = height => r * Math.atan2(Math.sqrt(height * (2*r + height)), r);
     const first = arc(n("eye")), total = first + arc(n("land"));
-    const display = d => fmt(d/1000,2) + " km / " + fmt(d/1852,2) + " NM";
-    return "Observer horizon " + display(first) + "\nCombined geographic range " + display(total);
+    const display = d => fmt(d/1000,2) + " km / " + fmt(d/1852,2) + (language === "de" ? " sm" : " NM");
+    return msg("Observer horizon {0}", display(first)) + "\n" + msg("Combined geographic range {0}", display(total));
   });
 }
 
@@ -48795,9 +49630,13 @@ function openRunning() {
     const out = runningFix(a,b,c,travel);
     if (Math.max(out.first,out.second)>100000) throw Error("The landmark lies outside the 100 km planar model.");
     const bow = az => Math.abs(wrapLongitude(az-c));
-    return "Range at first bearing " + distText(out.first) + " · " + fmt(out.first/1852,3) + " NM\nRange at second bearing " +
-      distText(out.second) + " · " + fmt(out.second/1852,3) + " NM\nAngles on the bow " + fmt(bow(a),1) + "° → " + fmt(bow(b),1) + "°" +
-      (Math.abs(bow(b) - 2*bow(a)) < .05 ? "\nDoubling check: the second range equals the run for same-side bearings." : "");
+    const lines = [
+      msg("Range at first bearing {0} · {1} NM", distText(out.first), fmt(out.first/1852,3)),
+      msg("Range at second bearing {0} · {1} NM", distText(out.second), fmt(out.second/1852,3)),
+      msg("Angles on the bow {0}° → {1}°", fmt(bow(a),1), fmt(bow(b),1))
+    ];
+    if (Math.abs(bow(b) - 2*bow(a)) < .05) lines.push(t("Doubling check: the second range equals the run for same-side bearings."));
+    return lines.join("\n");
   });
 }
 
@@ -48818,12 +49657,12 @@ function openConverter() {
     event.preventDefault();
     result.hidden = true;
     tryPosition(input.value, format.value, (p,src) => {
-      lookup.textContent = src === "Coordinate" ? "" : src;
+      lookup.textContent = src === "Coordinate" ? "" : t(src);
       const output = ["DD","DDM","DMS","UTM","MGRS","GK","Maidenhead","Plus Code"].map(f => {
         try {return f + "  " + coordinateText(p, f);}
-        catch {return f + "  Outside supported region";}
+        catch {return msg("{0}  Outside supported region", f);}
       });
-      if (p.accuracy != null) output.push("Input resolution / assumed tolerance ≈ " + distText(p.accuracy));
+      if (p.accuracy != null) output.push(msg("Input resolution / assumed tolerance ≈ {0}", distText(p.accuracy)));
       result.textContent = output.join("\n");
       result.hidden = false;
     }, lookup);
@@ -48861,8 +49700,8 @@ function openCalibration() {
     try {
       if (values) localStorage.setItem(profileKey,JSON.stringify(values));
       else localStorage.removeItem(profileKey);
-      message.textContent = values ? "Personal calibration saved in this browser." : calText();
-    } catch {message.textContent = values ? "Personal calibration active for this session. Export to keep it." : calText();}
+      message.textContent = values ? t("Personal calibration saved in this browser.") : calText();
+    } catch {message.textContent = values ? t("Personal calibration active for this session. Export to keep it.") : calText();}
   };
   const file = inputField("file", "", {accept:".json,application/json"});
   file.onchange = async () => {
@@ -48871,21 +49710,21 @@ function openCalibration() {
       if (file.files[0].size > 100000) throw Error("Choose a calibration file smaller than 100 kB.");
       const data = JSON.parse(await file.files[0].text());
       apply(validatedProfile(data.calibration ?? data));
-    } catch (error) {message.textContent = error.message;}
+    } catch (error) {message.textContent = t(error.message);}
     finally {file.value = "";}
   };
   const actions = node("div",null,"tool-actions");
   actions.append(
     button("Save profile", () => {
       try {apply(validatedProfile(Object.fromEntries(Object.entries(fields).map(([k,f]) => [k,f.value]))));}
-      catch (error) {message.textContent = error.message;}
+      catch (error) {message.textContent = t(error.message);}
     }),
     button("Restore defaults", () => apply(null)),
     button("Export profile", () => {
       try {
         const current = validatedProfile(Object.fromEntries(Object.entries(fields).map(([k,f]) => [k,f.value])));
         download(JSON.stringify({format:"crossbearing-calibration",version:1,calibration:current},null,2),"crossbearing-calibration.json","application/json");
-      } catch (error) {message.textContent = error.message;}
+      } catch (error) {message.textContent = t(error.message);}
     })
   );
   message.setAttribute("role","status");
@@ -48903,7 +49742,8 @@ function openHelp() {
   const body = node("div");
   body.append(
     node("h3","Crossbearing workflow"),
-    node("p","Add an observer, set a position and enter a true bearing and UTC timestamp. The Map button picks a point. Drag a marker to refine its position. Convert compass bearings to true before entry."),
+    node("p","Set an observer position and UTC time. Select Aim and click in the bearing direction, or enter a true bearing. Drag the numbered marker to move the observer and the arrow handle to adjust the bearing."),
+    node("p","In Optional measurements, pick a reference position on the map. Drag or click its diamond marker to move it or open the associated measurements. Horizontal ranges appear once the corresponding positions are available."),
     node("p","The analysis uses a regional weighted fit of forward bearing rays. It assumes a common object. Time differences and motion can invalidate that assumption. A sensitivity ellipse shows how stated or assumed inputs affect the position. Its axes are local error scales, without a statistical coverage claim. Height-related fields on observer records are preserved as raw notes and measurements."),
     node("p","Compare descriptions, position quality and timestamps before relying on a fit. Use Export to keep raw observations, method, warnings and estimates. The example uses synthetic observations."),
     node("h3","Position formats"),
@@ -48952,11 +49792,42 @@ const toolButtons = [
   ["Vertical Angle",openVertical],["Reticle Calculator",openReticle],["Horizon Distance",openHorizon],
   ["Running Fix",openRunning],["Coordinate Converter",openConverter],["Calibration",openCalibration],["Help",openHelp]
 ];
-for (const [name,handler] of toolButtons) {
-  const b = button(name,handler);
-  if (name === "Crossbearing") b.setAttribute("aria-current","true");
-  $("toolstrip").append(b);
+function renderToolstrip() {
+  $("toolstrip").replaceChildren(...toolButtons.map(([name,handler]) => {
+    const b = button(name,handler);
+    if (name === "Crossbearing") b.setAttribute("aria-current","true");
+    return b;
+  }));
 }
+
+$("language").value = language;
+$("language").onchange = event => {
+  language = event.target.value === "de" ? "de" : "en";
+  savePreference(languageKey, language);
+  cancelPick(true);
+  localizeStatic();
+  renderToolstrip();
+  renderObservers();
+  if (analysisResult || lastAnalysisErrors.length) {
+    const previousTime = analysisTime;
+    analyse({fit:false});
+    analysisTime = previousTime;
+  } else renderResults();
+  statusLine();
+};
+$("theme").onclick = () => {
+  darkTheme = !darkTheme;
+  const value = darkTheme ? "dark" : "light";
+  document.documentElement.dataset.theme = value;
+  savePreference(themeKey, value);
+  for (const o of observers) o.color = observerColor(o.key);
+  localizeStatic();
+  renderObservers();
+  drawResult();
+  mapFrame();
+};
+localizeStatic();
+renderToolstrip();
 </script>
 </body>
 </html>
