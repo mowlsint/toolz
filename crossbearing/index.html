@@ -16,7 +16,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
-<title>CROSSBEARING · MOwlSINT Toolz</title>
+<title>CrossBear · MOwlSINT Toolz</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -865,13 +865,21 @@ dialog::backdrop{background:#122b3970}
 }
 @media(max-width:350px){.brandbar .landing{display:none}.observer .fieldrow{grid-template-columns:1fr 1fr}}
 @media print{[data-theme=dark] body{background:#fff;color:#122333;color-scheme:light}}
+.air-filters{display:grid;grid-template-columns:1fr 120px;gap:8px}
+.air-replay{display:inline-block;margin-top:8px;font-weight:750}
+.air-import{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.air-import input{font-size:11px}
+.air-actions{flex-wrap:wrap}
+.air-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding-left:18px;font-size:12px}
+.air-panel p:empty{display:none}
+@media(max-width:480px){.maptools{flex-wrap:wrap;gap:4px}.mapgroup{min-width:0}.air-filters,.air-import{grid-template-columns:1fr}.air-links{grid-template-columns:1fr}#north{top:96px}}
 </style>
 </head>
 <body>
 <header id="toolbar">
   <div class="brandbar">
     <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M14 1v8m0 10v8M1 14h8m10 0h8m-10-5 3-3-2 6m-4 4-3 3 2-6"/></svg>
-    <div><h1>CROSSBEARING</h1><small>Visual Observation &amp; Navigation Toolkit</small></div>
+    <div><h1>CrossBear</h1><small>Visual Observation &amp; Navigation Toolkit</small></div>
     <span class="brandspace"></span>
     <a class="landing" href="../">Toolz</a>
     <select id="language" aria-label="Language / Sprache" title="Language / Sprache"><option value="en" lang="en">EN</option><option value="de" lang="de">DE</option></select>
@@ -904,6 +912,8 @@ dialog::backdrop{background:#122b3970}
       <span class="spacer"></span>
       <div class="mapgroup">
         <select id="layer" aria-label="Basemap"><option value="offline">Offline vector</option><option value="osm">OpenStreetMap</option><option value="topo">Topographic</option><option value="imagery">Aerial / satellite</option></select>
+        <button id="airTraffic" type="button">Air traffic</button>
+        <button id="dipul" type="button" aria-pressed="false" title="Current dipul UAS zones online">dipul</button>
         <button id="sea" type="button" aria-pressed="false" title="Toggle OpenSeaMap seamarks online">Seamarks</button>
         <button id="grid" type="button" aria-pressed="false" title="Toggle coordinate grid">Grid</button>
         <button id="home" type="button" title="Return to German Bight regional view">Region</button>
@@ -2104,7 +2114,7 @@ const german = {
   "Position supplied": "Positionsangabe",
   "Position source": "Positionsquelle",
   "True bearing (°)": "Rechtweisende Peilung (°)",
-  "CROSSBEARING · Observation report": "CROSSBEARING · Beobachtungsbericht",
+  "CrossBear · Observation report": "KreuzPeilo · Beobachtungsbericht",
   "Exported {0}": "Exportiert {0}",
   "Analysed {0}": "Ausgewertet {0}",
   "Geometric analysis": "Geometrische Auswertung",
@@ -2112,7 +2122,7 @@ const german = {
   "No analysis recorded.": "Es liegt noch keine Auswertung vor.",
   "Rows must be objects or CSV records.": "Die Zeilen müssen Objekte oder CSV-Datensätze enthalten.",
   "Import 1 to 30 observation records per file.": "Importiere 1 bis 30 Beobachtungen pro Datei.",
-  "Missing observation columns. Use the CROSSBEARING export format, or import positions via the address or map option.": "Beobachtungsspalten fehlen. Nutze das CROSSBEARING-Exportformat oder den Adress- bzw. Kartenimport.",
+  "Missing observation columns. Use the CrossBear export format, or import positions via the address or map option.": "Beobachtungsspalten fehlen. Nutze das KreuzPeilo-Exportformat oder den Adress- bzw. Kartenimport.",
   "No address rows with a name and a valid WGS84 position were found.": "Keine Adresszeilen mit Namen und gültiger WGS84-Position gefunden.",
   "Choose a WGS84 GeoJSON file.": "Wähle eine GeoJSON-Datei in WGS84.",
   "Convert this file to WGS84 first.": "Konvertiere die Datei zuerst nach WGS84.",
@@ -2356,7 +2366,7 @@ const german = {
   "Maidenhead  JO43ho · select Maidenhead to enter a two-letter field": "Maidenhead  JO43ho · für ein zweistelliges Großfeld das Format Maidenhead wählen",
   "Plus Code  9F5CFJ82+R2 · full codes only": "Plus Code  9F5CFJ82+R2 · vollständige Codes",
   "Place or address  choose from offline places or an imported local directory. A place centre has an assumed tolerance.": "Ort oder Adresse aus dem Offline-Verzeichnis oder einer importierten lokalen Datei. Ortsmitten erhalten eine angenommene Toleranz.",
-  "what3words  opens the official lookup on request. Use Share to copy its GPS coordinates back to CROSSBEARING.": "what3words öffnet die Anbieterseite auf Wunsch. Kopiere die GPS-Koordinaten über „Teilen“ zurück nach CROSSBEARING.",
+  "what3words  opens the official lookup on request. Use Share to copy its GPS coordinates back to CrossBear.": "what3words öffnet die Anbieterseite auf Wunsch. Kopiere die GPS-Koordinaten über „Teilen“ zurück nach KreuzPeilo.",
   "Coordinate cell centres and rounding estimates represent the input resolution. Survey or device accuracy can be worse. Use the optional position tolerance to record it.": "Gitterzellmitten und Rundungswerte entsprechen der Eingabeauflösung. Mess- oder Gerätegenauigkeit können geringer sein. Erfasse sie über die optionale Standorttoleranz.",
   "Map and privacy": "Karte und Datenschutz",
   "The bundled vector map covers northwestern Germany, the German Bight and nearby coasts at regional detail. Online layers load imagery for the visible map area and share that viewport with the tile provider. Observer records and analysis stay in this tab. Keep Offline vector selected for zero tile requests.": "Die integrierte Vektorkarte zeigt Nordwestdeutschland, die Deutsche Bucht und angrenzende Küsten in regionaler Auflösung. Online-Ebenen fragen Kacheln für den sichtbaren Ausschnitt beim jeweiligen Anbieter ab. Beobachtungen und Auswertungen bleiben in diesem Tab. Im Modus „Offline-Vektorkarte“ werden keine Kacheln angefragt.",
@@ -2374,7 +2384,62 @@ const german = {
   "Open Location Code specification": "Open-Location-Code-Spezifikation",
   "Marine Regions · maritime boundary lines (VLIZ, CC BY 4.0)": "Marine Regions · Seegrenzen (VLIZ, CC BY 4.0)",
   "Help": "Hilfe",
-  "Crossbearing": "Kreuzpeilung"
+  "CrossBear": "KreuzPeilo",
+  "CrossBear · MOwlSINT Toolz": "KreuzPeilo · MOwlSINT Toolz",
+  "Air traffic": "Flugverkehr",
+  "Current dipul UAS zones online": "Aktuelle UAS-Gebiete von dipul online",
+  "Sighting (UTC)": "Sichtung (UTC)",
+  "Search radius": "Suchradius",
+  "Map centre · no dated observation": "Kartenmitte · keine datierte Beobachtung",
+  "Open ADSB.lol replay": "ADSB.lol-Replay öffnen",
+  "Open ADSB.lol map": "ADSB.lol-Karte öffnen",
+  "Track source": "Trackquelle",
+  "Import tracks": "Tracks importieren",
+  "DroneScout / flight tracks": "DroneScout / Flugspuren",
+  "Time unavailable": "Zeitangabe fehlt",
+  "Offset from sighting {0} s": "Zeitversatz zur Sichtung {0} s",
+  "Reported altitude {0} m": "Gemeldete Höhe {0} m",
+  "From observer {0} · {1}° true": "Vom Beobachter {0} · {1}° rw.",
+  "Bearing difference {0}°": "Peilabweichung {0}°",
+  "Show on map": "Auf Karte zeigen",
+  "Map PNG": "Karte als PNG",
+  "Clear tracks": "Tracks entfernen",
+  "No local tracks loaded.": "Keine lokalen Tracks geladen.",
+  "{0} visible tracks · no sighting time": "{0} sichtbare Tracks · keine Sichtungszeit",
+  "{0} time-matched tracks · ±5 min": "{0} Tracks im Zeitfenster · ±5 Min.",
+  "Dashed tracks have no timestamp": "Gestrichelte Tracks haben keine Zeitangabe",
+  "No imported points match the selected extent and time.": "Keine importierten Punkte im gewählten Gebiet und Zeitraum.",
+  "{0} track points loaded from {1} files.": "{0} Trackpunkte aus {1} Dateien geladen.",
+  "The replay opens at the sighting minute. ADSB.lol receives the time and approximate map centre.": "Das Replay öffnet zur Sichtungsminute. ADSB.lol erhält die Uhrzeit und die ungefähre Kartenmitte.",
+  "DroneScout: GPX or CSV. ADS-B: single-aircraft KML or readsb JSON/JSON.GZ, timed CSV or GeoJSON.": "DroneScout: GPX oder CSV. ADS-B: Einzeltrack als KML oder readsb JSON/JSON.GZ sowie CSV oder GeoJSON mit Zeitstempeln.",
+  "In ADSB.lol, select an aircraft and use its KML export. Imported files stay in this browser.": "Wähle auf ADSB.lol ein Flugzeug und nutze dessen KML-Export. Importierte Dateien bleiben in diesem Browser.",
+  "Observed elevation angle {0}°": "Beobachteter Höhenwinkel {0}°",
+  "Map PNG uses the embedded offline basemap.": "Das PNG verwendet die eingebettete Offline-Karte.",
+  "A matching track is a lead. Missing tracks or timestamps leave the sighting unresolved.": "Ein passender Track ist ein Hinweis. Bei fehlenden Tracks oder Zeitangaben bleibt die Sichtung ungeklärt.",
+  "External links": "Externe Links",
+  "ADSB.lol open archive": "Offenes ADSB.lol-Archiv",
+  "Flightradar24 playback": "Flightradar24-Rückschau",
+  "dipul map": "dipul-Karte",
+  "dipul temporary restrictions": "dipul · temporäre Einschränkungen",
+  "Track XML files with a document type or entities cannot be imported.": "Trackdateien mit Dokumenttyp oder XML-Entitäten lassen sich nicht importieren.",
+  "Invalid GPX or KML file.": "Ungültige GPX- oder KML-Datei.",
+  "CSV needs drone or aircraft latitude and longitude columns. Use DroneScout GPX if the CSV contains only raw radio messages.": "Die CSV braucht Koordinaten des Luftfahrzeugs oder lesbare Remote-ID-Positionsmeldungen. Exportiere bei Bedarf einen GPX-Track aus DroneScout.",
+  "The readsb trace has no valid start time.": "Der readsb-Track hat keine gültige Startzeit.",
+  "Use track files smaller than 8 MiB. Full ADS-B archives are too large.": "Wähle Trackdateien unter 8 MiB. Vollständige ADS-B-Archive sind zu groß.",
+  "This browser cannot open gzip files. Unzip the trace first.": "Dieser Browser kann gzip-Dateien nicht öffnen. Entpacke die Trackdatei zuerst.",
+  "No flight positions found in {0}.": "Keine Flugpositionen in {0} gefunden.",
+  "Keep the local import below 50,000 track points.": "Der lokale Import umfasst höchstens 50.000 Trackpunkte.",
+  "Select up to 12 track files at once.": "Wähle bis zu 12 Trackdateien auf einmal.",
+  "CrossBear · Flight comparison": "KreuzPeilo · Flugabgleich",
+  "No sighting time": "Keine Sichtungszeit",
+  "{0} km search radius": "{0} km Suchradius",
+  "Local tracks · {0}": "Lokale Tracks · {0}",
+  "No points in view": "Keine Punkte im Ausschnitt",
+  "Centre {0}": "Mitte {0}",
+  "Snapshot {0}": "Kartenexport {0}",
+  "dipul UAS zones": "dipul-UAS-Gebiete",
+  "dipul unavailable. Open the official map from Air traffic.": "dipul ist nicht erreichbar. Die amtliche Karte findest du unter „Flugverkehr“.",
+  "Open a sighting in ADSB.lol replay or import a few recorded flight tracks for local comparison. The dipul overlay shows current zones, with more detail when you zoom in. Check the applicable restrictions for the sighting date separately.": "Öffne eine Sichtung im ADSB.lol-Replay oder importiere Flugspuren für den lokalen Abgleich. Die dipul-Ebene zeigt aktuelle Gebiete und beim Hineinzoomen mehr Details. Prüfe für ältere Sichtungen die damals geltenden Einschränkungen."
 };
 
 const languageKey = "mowlsint.crossbearing.language";
@@ -2401,11 +2466,12 @@ for (const element of document.querySelectorAll("header [title],main [title],foo
   if (element.hasAttribute("title")) rememberLabel(element, "title", element.getAttribute("title"));
   if (element.hasAttribute("aria-label")) rememberLabel(element, "aria-label", element.getAttribute("aria-label"));
 }
-for (const element of document.querySelectorAll(".brandbar small, #hideToolbar, #sidebar h2, #sidebar>section>p, #hideObservers, #addObserver, #demo, #fit, #analysis, #showToolbar, #showObservers, #cancelPick, #layer option, #sea, #grid, #home, footer button")) {
+for (const element of document.querySelectorAll(".brandbar h1, .brandbar small, #hideToolbar, #sidebar h2, #sidebar>section>p, #hideObservers, #addObserver, #demo, #fit, #analysis, #showToolbar, #showObservers, #cancelPick, #airTraffic, #layer option, #sea, #grid, #home, footer button")) {
   rememberLabel(element, "text", element.textContent);
 }
 function localizeStatic() {
   document.documentElement.lang = language;
+  document.title = t("CrossBear · MOwlSINT Toolz");
   for (const {element,kind,original} of staticLabels) {
     if (kind === "text") element.textContent = t(original);
     else element.setAttribute(kind, t(original));
@@ -2766,10 +2832,12 @@ function runningFix(firstBearing, secondBearing, course, travel) {
   return {first, second};
 }
 
-function csvRows(raw) {
+function csvRows(raw, delimiters = [",",";"]) {
   const stripped = raw.replace(/^\uFEFF/, "");
   const header = stripped.split(/\r?\n/, 1)[0];
-  const delimiter = [...header].filter(c => c === ";").length > [...header].filter(c => c === ",").length ? ";" : ",";
+  const unquoted = header.replace(/"[^"]*"/g,"");
+  const delimiter = delimiters.reduce((best,c) =>
+    unquoted.split(c).length > unquoted.split(best).length ? c : best, delimiters[0]);
   const rows = [];
   let row = [], cell = "", quoted = false;
   for (let i = 0; i < stripped.length; i++) {
@@ -48508,7 +48576,11 @@ function observerCard(o) {
   aim.disabled = !o.position;
   bearingBox.append(labelField("Bearing (° true)", bearingInput), aim);
   const time = inputField("datetime-local", o.time, {step:1});
-  time.oninput = () => {o.time = time.value; invalidateResults();};
+  time.oninput = () => {
+    o.time = time.value;
+    invalidateResults();
+    scheduleAirTracks();
+  };
   fields.append(bearingBox, labelField("Date and time (UTC)", time));
   const ranges = node("div", null, "observer-ranges");
   ranges.id = "ranges-" + o.key;
@@ -48834,6 +48906,7 @@ function syncMap() {
   syncReferences();
   syncRays();
   renderObserverRanges();
+  if (typeof scheduleAirTracks === "function") scheduleAirTracks();
 }
 
 function syncRays() {
@@ -49101,7 +49174,7 @@ function showPrint() {
     box.append(node("pre", value.join("\n")));
     return box;
   });
-  $("printout").replaceChildren(node("h1", "CROSSBEARING · Observation report"),
+  $("printout").replaceChildren(node("h1", "CrossBear · Observation report"),
     node("p",msg("Exported {0}", report.exportedAt) + (report.analysedAt ? " · " + msg("Analysed {0}", report.analysedAt) : "")),
     ...reports, node("h2","Geometric analysis"),
     node("p", report.analysis?.method || (report.analysis ? "A stable intersection could not be calculated." : "No analysis recorded.")),
@@ -49112,7 +49185,7 @@ function showPrint() {
 addEventListener("beforeprint", () => {
   if (!$("printout").hasChildNodes()) {
     const report = savedReport();
-    $("printout").replaceChildren(node("h1","CROSSBEARING · Observation report"), node("pre", JSON.stringify(report, null, 2)));
+    $("printout").replaceChildren(node("h1","CrossBear · Observation report"), node("pre", JSON.stringify(report, null, 2)));
   }
 });
 
@@ -49157,7 +49230,7 @@ function importObservations(source) {
     });
   if (!list?.length || list.length > 30) throw Error("Import 1 to 30 observation records per file.");
   if (list.some(row => !row || typeof row !== "object" || !row.position && !row.positionInput && !row.bearing && !row.time && row.bearing !== 0 && !row.id)) {
-    throw Error("Missing observation columns. Use the CROSSBEARING export format, or import positions via the address or map option.");
+    throw Error("Missing observation columns. Use the CrossBear export format, or import positions via the address or map option.");
   }
   const normalized = list.map(row => validPoint(row.position) ? {...row, positionInput:row.positionInput || decimal(row.position)} : row);
   replaceObservers(normalized);
@@ -49243,7 +49316,7 @@ $("export").onclick = () => {
   actions.append(button("Print / PDF", showPrint));
   const offlineLink = node("a", "Download standalone HTML");
   offlineLink.href = location.pathname.endsWith(".html") ? location.pathname.split("/").at(-1) : "index.html";
-  offlineLink.download = "crossbearing.html";
+  offlineLink.download = t("CrossBear") + ".html";
   const forOffline = node("p");
   forOffline.append(offlineLink);
   body.append(actions, forOffline);
@@ -49256,7 +49329,7 @@ $("export").onclick = () => {
 $("import").onclick = () => {
   const body = node("div"), outcome = node("p", null, "hint");
   outcome.setAttribute("role", "status");
-  const type = selectOptions([["obs","Observations"],["addr","Address directory"],["map","GeoJSON map overlay"]], "obs");
+  const type = selectOptions([["obs","Observations"],["addr","Address directory"],["map","GeoJSON map overlay"],["air","DroneScout / flight tracks"]], "obs");
   const file = inputField("file", "", {accept:".csv,.json,.geojson,application/json,text/csv"});
   file.onchange = async () => {
     const selected = file.files[0];
@@ -49291,7 +49364,7 @@ $("reset").onclick = () => {
   if (!confirm(t("Clear all observations and imported map and address data?"))) return;
   replaceObservers([]);
   addressBook = []; importedLayer.clearLayers();
-  toggleSeamarks(false); chooseLayer("offline");
+  toggleSeamarks(false); toggleDipul(false); clearAirTracks(); chooseLayer("offline");
   if (showGrid) $("grid").click();
   home();
 };
@@ -49756,9 +49829,11 @@ function openHelp() {
       "Maidenhead  JO43ho · select Maidenhead to enter a two-letter field",
       "Plus Code  9F5CFJ82+R2 · full codes only",
       "Place or address  choose from offline places or an imported local directory. A place centre has an assumed tolerance.",
-      "what3words  opens the official lookup on request. Use Share to copy its GPS coordinates back to CROSSBEARING."
+      "what3words  opens the official lookup on request. Use Share to copy its GPS coordinates back to CrossBear."
     ]),
     node("p","Coordinate cell centres and rounding estimates represent the input resolution. Survey or device accuracy can be worse. Use the optional position tolerance to record it."),
+    node("h3","Air traffic"),
+    node("p","Open a sighting in ADSB.lol replay or import a few recorded flight tracks for local comparison. The dipul overlay shows current zones, with more detail when you zoom in. Check the applicable restrictions for the sighting date separately."),
     node("h3","Map and privacy"),
     node("p","The bundled vector map covers northwestern Germany, the German Bight and nearby coasts at regional detail. Online layers load imagery for the visible map area and share that viewport with the tile provider. Observer records and analysis stay in this tab. Keep Offline vector selected for zero tile requests."),
     node("p","The map is for orientation. Use up-to-date official charts for navigation. Calibration is stored locally when permitted by the browser. Export observations before closing the tab."),
@@ -49787,7 +49862,7 @@ function openHelp() {
 }
 
 const toolButtons = [
-  ["Crossbearing",() => {if ($("dialog").open) $("dialog").close(); shown(true);}],
+  ["CrossBear",() => {if ($("dialog").open) $("dialog").close(); shown(true);}],
   ["Thumb Jump",openThumb],["Hand Angular Scale",openHand],["Reference Object",openReference],
   ["Vertical Angle",openVertical],["Reticle Calculator",openReticle],["Horizon Distance",openHorizon],
   ["Running Fix",openRunning],["Coordinate Converter",openConverter],["Calibration",openCalibration],["Help",openHelp]
@@ -49795,7 +49870,7 @@ const toolButtons = [
 function renderToolstrip() {
   $("toolstrip").replaceChildren(...toolButtons.map(([name,handler]) => {
     const b = button(name,handler);
-    if (name === "Crossbearing") b.setAttribute("aria-current","true");
+    if (name === "CrossBear") b.setAttribute("aria-current","true");
     return b;
   }));
 }
@@ -49814,6 +49889,7 @@ $("language").onchange = event => {
     analysisTime = previousTime;
   } else renderResults();
   statusLine();
+  scheduleAirTracks();
 };
 $("theme").onclick = () => {
   darkTheme = !darkTheme;
@@ -49825,9 +49901,596 @@ $("theme").onclick = () => {
   renderObservers();
   drawResult();
   mapFrame();
+  scheduleAirTracks();
 };
 localizeStatic();
 renderToolstrip();
+</script>
+<script>"use strict";
+
+const AIR_WINDOW_MIN = 5;
+const AIR_FILE_LIMIT = 8 * 1024 * 1024;
+const AIR_POINT_LIMIT = 50000;
+const airSources = {adsb:"ADS-B", drone:"DroneScout / Remote ID"};
+const airColors = () => darkTheme ? {adsb:"#80d5fc", drone:"#f6ad70"} : {adsb:"#034f82", drone:"#913b11"};
+const airTracks = L.featureGroup().addTo(map);
+const airFiles = new Map();
+let airSelection = null;
+let visibleAirTracks = [];
+let airRefreshPending = false;
+
+function airTimestamp(value) {
+  const raw = String(value ?? "").trim();
+  if (/^\d{9,16}(?:\.\d+)?$/.test(raw)) {
+    const n = Number(raw);
+    const ms = n >= 1e14 ? n / 1000 : n >= 1e11 ? n : n * 1000;
+    return ms >= 946684800000 && ms < 4102444800000 ? ms : null;
+  }
+  // A clock value without an offset is ambiguous. Observation fields supply UTC explicitly.
+  if (!/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?\s*(?:Z|[+-]\d\d:?\d\d)$/i.test(raw)) return null;
+  const ms = Date.parse(raw.replace(" ", "T"));
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function airNumber(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  const n = textNumber(String(value ?? ""));
+  return number(n) ? n : null;
+}
+
+function airPoint(lat, lon, time, altitude = null, quality = "", breakBefore = false) {
+  const p = {lat:airNumber(lat), lon:airNumber(lon)};
+  if (!validPoint(p)) return null;
+  return {...p, time:airTimestamp(time), altitude:airNumber(altitude), quality:String(quality ?? "").slice(0,22), breakBefore};
+}
+
+const xmlChildren = (el, tag) => Array.from(el.children).filter(child => child.localName === tag);
+const xmlField = (el, tag) => xmlChildren(el, tag)[0]?.textContent;
+
+function trackXml(text) {
+  if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw Error("Track XML files with a document type or entities cannot be imported.");
+  const xml = new DOMParser().parseFromString(text,"application/xml");
+  if (xml.getElementsByTagName("parsererror").length) throw Error("Invalid GPX or KML file.");
+  return xml.documentElement;
+}
+
+function airTracksFromXml(text) {
+  const root = trackXml(text);
+  if (root.localName === "gpx") return xmlChildren(root,"trk").map((track,index) => ({
+    name:xmlField(track,"name") || "Track " + (index+1),
+    points:xmlChildren(track,"trkseg").flatMap(seg => xmlChildren(seg,"trkpt").map((p,i) =>
+      airPoint(p.getAttribute("lat"),p.getAttribute("lon"),xmlField(p,"time"),xmlField(p,"ele"),"",i===0)))
+  }));
+  if (root.localName !== "kml") throw Error("Invalid GPX or KML file.");
+  const groups = new Map();
+  for (const placemark of root.getElementsByTagNameNS("*","Placemark")) {
+    const folder = placemark.closest("Folder");
+    const name = xmlField(placemark,"name") || xmlField(folder ?? placemark,"name") || "Track";
+    const segments = [...Array.from(placemark.getElementsByTagNameNS("*","Track"),track => {
+      const times = xmlChildren(track,"when");
+      const coordinates = xmlChildren(track,"coord");
+      return coordinates.map((el,i) => {
+        const [lon,lat,alt] = el.textContent.trim().split(/\s+/);
+        return airPoint(lat,lon,times[i]?.textContent,alt,"",i===0);
+      });
+    }), ...Array.from(placemark.getElementsByTagNameNS("*","LineString"),line =>
+      (xmlField(line,"coordinates") ?? "").trim().split(/\s+/).map((tuple,i) => {
+        const [lon,lat,alt] = tuple.split(",");
+        return airPoint(lat,lon,null,alt,"",i===0);
+      }))];
+    const key = folder ?? placemark;
+    if (!groups.has(key)) groups.set(key,{name,points:[]});
+    for (const segment of segments) for (const point of segment) if (point) groups.get(key).points.push(point);
+  }
+  return [...groups.values()];
+}
+
+function remoteIdPositions(raw, timestamp) {
+  // OpenDroneID Location messages are 25 bytes. A Message Pack adds a 3-byte header.
+  const hex = String(raw ?? "").trim().replace(/^0x/i,"").replace(/[\s:-]/g,"");
+  if (hex.length < 50 || hex.length > 506 || hex.length % 2 || !/^[a-f\d]+$/i.test(hex)) return [];
+  const bytes = Uint8Array.from(hex.match(/../g), pair => parseInt(pair,16));
+  const offsets = bytes.length === 25 ? [0] :
+    (bytes[0] >> 4) === 15 && bytes[1] === 25 && bytes.length === 3 + bytes[2] * 25
+      ? Array.from({length:bytes[2]},(_,i)=>3+i*25) : [];
+  const view = new DataView(bytes.buffer);
+  return offsets.flatMap(i => {
+    if ((bytes[i] >> 4) !== 1 || (bytes[i] & 15) > 3) return [];
+    const lat = view.getInt32(i+5,true)/1e7, lon = view.getInt32(i+9,true)/1e7;
+    if (lat === 0 && lon === 0) return [];
+    const encoded = view.getUint16(i+15,true);
+    const p = airPoint(lat,lon,timestamp,encoded > 0 ? encoded*0.5-1000 : null,"Remote ID");
+    return p ? [p] : [];
+  });
+}
+
+const trackColumn = key => normal(key).replaceAll(" ", "");
+function airTracksFromCsv(text, type) {
+  const rows = csvRows(text, [",",";","\t"]);
+  const headers = Object.keys(rows[0]);
+  const column = aliases => aliases.map(a => headers.find(h => trackColumn(h) === a)).find(h => h !== undefined);
+  const lat = column(["dronelatitude","dronelat","uaslatitude","uaslat","aircraftlatitude","aircraftlat","locationmessagelat","locationmessagelatitude","latitude","lat","breitengrad"]);
+  const lon = column(["dronelongitude","dronelon","dronelng","uaslongitude","uaslon","aircraftlongitude","aircraftlon","locationmessagelon","locationmessagelongitude","longitude","lon","lng","langengrad","laengengrad"]);
+  const time = column(["timestamputc","utctimestamp","timestamputciso8601","timestampms","receivedat","receivedtime","receptiontimestamp","dateandtime","datetimeutc","datetime","lastupdate","timeutc","utc","timestamp","time","zeitstempel","date"]);
+  const alt = column(["altitudegeodetic","geodeticaltitude","altitudegeo","altitudem","altft","altitudefeet","altbaro","altitude","height","alt"]);
+  const id = column(["serialnumber","uasid","droneid","icao24","icao","hex","registration","flight","callsign","senderid","sender","macaddress","mac","name","id"]);
+  const quality = column(["positionsource","source","sourcetype"]);
+  const message = column(["locationmessage","decodedmessage","data","rawmessage","rawdata","messagedata","message","json","payload","raw","hexpayload","hexdata","packet"]);
+  if ((!lat || !lon) && !message) throw Error("CSV needs drone or aircraft latitude and longitude columns. Use DroneScout GPX if the CSV contains only raw radio messages.");
+  const tracks = new Map();
+  for (const row of rows) {
+    let payload = null;
+    if (message && /^\{/.test(row[message]?.trim())) {
+      try {payload = JSON.parse(row[message]);} catch {}
+    }
+    const loc = payload?.locationMessage ?? payload?.Location ?? payload;
+    const label = String(row[id] || payload?.serialNumber || payload?.uasId || "Track").trim();
+    const stamp = row[time] || payload?.lastUpdate || payload?.timestamp;
+    const altitude = airNumber(row[alt] || (loc?.altitudeGeodetic ?? loc?.altitude));
+    const feet = type === "adsb" && /^(altft|altitudefeet|altbaro)$/.test(trackColumn(alt ?? ""));
+    const p = airPoint(row[lat] || (loc?.lat ?? loc?.latitude), row[lon] || (loc?.lon ?? loc?.longitude), stamp,
+      altitude !== null && feet ? altitude * 0.3048 : altitude, row[quality]);
+    const positions = p ? [p] : type === "drone" ? remoteIdPositions(row[message], stamp) : [];
+    if (!positions.length) continue;
+    if (!tracks.has(label)) tracks.set(label, []);
+    tracks.get(label).push(...positions);
+  }
+  return [...tracks].map(([name, points]) => {
+    if (points.every(p => p.time !== null)) points.sort((a,b) => a.time - b.time);
+    return {name, points};
+  });
+}
+
+function airTracksFromJson(text) {
+  const data = JSON.parse(text);
+  if (data?.crs && !/CRS84|4326/i.test(data.crs?.properties?.name ?? "")) throw Error("Convert this file to WGS84 first.");
+  const candidates = Array.isArray(data) ? data : Array.isArray(data?.tracks) ? data.tracks : [data];
+  return candidates.flatMap(candidate => {
+    if (Array.isArray(candidate?.trace)) {
+      const start = airTimestamp(candidate.timestamp);
+      if (start === null) throw Error("The readsb trace has no valid start time.");
+      const name = candidate.icao || candidate.hex || "Track";
+      return [{
+        name:String(name),
+        points:candidate.trace.map(row => {
+          if (!Array.isArray(row) || !number(row[0])) return null;
+          const alt = airNumber(row[3]), sources = row[9] ?? row[8]?.type ?? (typeof row[8] === "string" ? row[8] : "");
+          return airPoint(row[1], row[2], start + row[0]*1000, alt === null ? null : alt * 0.3048,
+            sources, Number.isInteger(row[6]) && !!(row[6] & 3));
+        })
+      }];
+    }
+    const features = candidate?.type === "FeatureCollection" ? candidate.features : [candidate];
+    if (!Array.isArray(features)) return [];
+    return features.flatMap((feature,index) => {
+      const {geometry, properties: props = {}} = feature ?? {};
+      if (!["LineString","MultiLineString","Point"].includes(geometry?.type)) return [];
+      const p = props ?? {}, coordinates = geometry.coordinates;
+      const series = geometry.type === "LineString" ? [coordinates] : geometry.type === "Point" ? [[coordinates]] : coordinates;
+      const timestamps = p.coordTimes ?? p.timestamps ?? p.times;
+      if (!Array.isArray(series)) return [];
+      return [{
+        name:String(p.callsign || p.flight || p.name || p.id || "Track " + (index+1)),
+        points:series.flatMap((line, j) => Array.isArray(line) ? line.map((xy,i) => {
+          if (!Array.isArray(xy)) return null;
+          const time = geometry.type === "MultiLineString" ? timestamps?.[j]?.[i] : timestamps?.[i];
+          return airPoint(xy[1], xy[0], time ?? (geometry.type === "Point" ? p.timestamp ?? p.time : null), xy[2], p.source, i === 0);
+        }) : [])
+      }];
+    });
+  });
+}
+
+async function airFileText(file) {
+  if (file.size > AIR_FILE_LIMIT) throw Error("Use track files smaller than 8 MiB. Full ADS-B archives are too large.");
+  if (!file.name.toLowerCase().endsWith(".gz")) return file.text();
+  if (!globalThis.DecompressionStream) throw Error("This browser cannot open gzip files. Unzip the trace first.");
+  const reader = file.stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const decoder = new TextDecoder();
+  let total = 0, text = "";
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) return text + decoder.decode();
+      total += value.byteLength;
+      if (total > AIR_FILE_LIMIT) throw Error("Use track files smaller than 8 MiB. Full ADS-B archives are too large.");
+      text += decoder.decode(value,{stream:true});
+    }
+  } finally {await reader.cancel().catch(() => {});}
+}
+
+function parseAirFile(text, type) {
+  const clean = text.trim().replace(/^\uFEFF/,"");
+  const tracks = clean.startsWith("<") ? airTracksFromXml(clean) :
+    /^[\[{]/.test(clean) ? airTracksFromJson(clean) : airTracksFromCsv(clean,type);
+  return tracks.map(track => ({name:track.name.slice(0,100),points:track.points.filter(Boolean)})).filter(track => track.points.length);
+}
+
+async function importAirFiles(files, type) {
+  const next = [];
+  let total = 0;
+  const retained = [...airFiles].filter(([key]) => !files.some(f => key === type + ":" + f.name));
+  const retainedPoints = retained.reduce((sum, [,file]) => sum + file.count, 0);
+  for (const file of files) {
+    const tracks = parseAirFile(await airFileText(file), type);
+    const count = tracks.reduce((sum, track) => sum + track.points.length, 0);
+    if (!count) throw Error(msg("No flight positions found in {0}.",file.name));
+    total += count;
+    if (retainedPoints + total > AIR_POINT_LIMIT) throw Error("Keep the local import below 50,000 track points.");
+    next.push([type + ":" + file.name, {type,name:file.name,tracks,count}]);
+  }
+  airFiles.clear();
+  for (const [key,file] of [...retained,...next]) airFiles.set(key,file);
+  return total;
+}
+
+function validAirObservers() {
+  return observers.filter(o => validPoint(o.position) && asLocalUTC(String(o.time ?? "")));
+}
+
+function airContext() {
+  const candidates = validAirObservers();
+  const o = candidates.find(o => o.key === airSelection?.key) ?? candidates[0];
+  const fallback = map.getCenter();
+  return {
+    o,
+    center:o?.position ?? point(fallback.lat,wrapLongitude(fallback.lng)),
+    stamp:o ? asLocalUTC(o.time) : "",
+    time:o ? airTimestamp(asLocalUTC(o.time) + "Z") : null,
+    radius:airSelection?.radius ?? 75
+  };
+}
+
+function replayLink(context) {
+  const {center, stamp, radius} = context;
+  const metres = 40075016.686 * Math.cos(center.lat * RAD);
+  const zoom = clamp(Math.floor(Math.log2(metres * 650 / (256 * 2 * radius * 1000))), 4, 14);
+  const url = new URL("https://adsb.lol/");
+  url.searchParams.set("lat",center.lat.toFixed(3));
+  url.searchParams.set("lon",center.lon.toFixed(3));
+  url.searchParams.set("zoom",String(zoom));
+  if (stamp) {
+    url.searchParams.set("replay",stamp.slice(0,16).replace("T","-"));
+    url.searchParams.set("replayPaused","1");
+  }
+  return url.href;
+}
+
+function airSlice(file, track, context) {
+  const {center,time,radius} = context;
+  const segments = [];
+  let segment = [], previous = null, closest = null, best = Infinity, undated = false;
+  for (const p of track.points) {
+    const timeDiff = p.time === null || time === null ? null : Math.abs(p.time-time);
+    const included = (timeDiff === null || timeDiff <= AIR_WINDOW_MIN*60000) && distance(center,p) <= radius*1000;
+    if (!included || p.breakBefore || previous && ((previous.time === null) !== (p.time === null) ||
+      (p.time !== null && Math.abs(p.time - previous.time) > 120000) || Math.abs(p.lon - previous.lon) > 180)) {
+      if (segment.length) segments.push(segment);
+      segment = [];
+    }
+    previous = included ? p : null;
+    if (!included) continue;
+    segment.push(p);
+    if (p.time === null) undated = true;
+    if (timeDiff !== null && timeDiff < best) {closest = p; best = timeDiff;}
+  }
+  if (segment.length) segments.push(segment);
+  return segments.length ? {type:file.type,file:file.name,name:track.name,segments,closest,undated} : null;
+}
+
+function airTrackTitle(track) {
+  return airSources[track.type] + " · " + t(track.name);
+}
+
+function describeAirPoint(track, p, context) {
+  const sample = node("div");
+  sample.append(node("strong",airTrackTitle(track)));
+  if (!p) return sample;
+  const lines = [p.time !== null ? new Date(p.time).toISOString().replace("T"," ").replace("Z"," UTC") : t("Time unavailable")];
+  if (p.time !== null && context.time !== null) lines.push(msg("Offset from sighting {0} s",fmt((p.time-context.time)/1000,1)));
+  if (p.altitude !== null) lines.push(msg("Reported altitude {0} m",fmt(p.altitude)));
+  const elevation = airNumber(context.o?.elevationAngle);
+  if (elevation !== null) lines.push(msg("Observed elevation angle {0}°",fmt(elevation,1)));
+  if (p.quality) lines.push(p.quality.toUpperCase());
+  if (context.o) {
+    const range = distance(context.center,p);
+    if (range >= 2) {
+      const angle = bearing(context.center,p);
+      lines.push(msg("From observer {0} · {1}° true",distText(range),fmt(angle,1)));
+      const observed = airNumber(context.o.bearing);
+      if (observed !== null && observed >= 0 && observed <= 360) lines.push(msg("Bearing difference {0}°",fmt(Math.abs(wrapLongitude(angle-observed)),1)));
+    }
+  }
+  sample.append(node("p",lines.join(" · ")));
+  return sample;
+}
+
+function refreshAirTracks() {
+  airTracks.clearLayers();
+  const context = airContext();
+  visibleAirTracks = [...airFiles.values()].flatMap(file => file.tracks.map(track => airSlice(file,track,context)).filter(Boolean));
+  for (const track of visibleAirTracks) {
+    const color = airColors()[track.type];
+    const info = p => describeAirPoint(track,p,context);
+    for (const segment of track.segments) {
+      const undated = segment[0].time === null;
+      const shape = segment.length > 1 ? L.polyline(segment.map(ll), {color,weight:2.5,dashArray:undated ? "3 5" : null,bubblingMouseEvents:true}) :
+        L.circleMarker(ll(segment[0]),{color,radius:3.5,fillOpacity:.8,bubblingMouseEvents:true});
+      shape.bindTooltip(info(segment.length === 1 ? segment[0] : null)).addTo(airTracks);
+    }
+    if (track.closest) L.circleMarker(ll(track.closest),{color:"#fff",fillColor:color,fillOpacity:1,weight:1.5,radius:5.5,bubblingMouseEvents:true})
+      .bindTooltip(info(track.closest)).addTo(airTracks);
+  }
+  return context;
+}
+
+function scheduleAirTracks() {
+  if (!airFiles.size || airRefreshPending) return;
+  airRefreshPending = true;
+  requestAnimationFrame(() => {airRefreshPending = false; refreshAirTracks();});
+}
+
+function fitAirTracks(context) {
+  if (context.o) {
+    const r = context.radius * 1000;
+    const bounds = [0,90,180,270].map(a=>localLatLng(context.center,destination(context.center,a,r)));
+    map.fitBounds(bounds,{padding:[20,20],animate:false});
+  } else if (airTracks.getBounds().isValid()) {
+    map.fitBounds(airTracks.getBounds(),{padding:[32,32],maxZoom:14,animate:false});
+  }
+}
+
+function clearAirTracks() {
+  airFiles.clear();
+  airSelection = null;
+  airTracks.clearLayers();
+  visibleAirTracks = [];
+}
+
+function openAirTraffic() {
+  const body = node("div",null,"air-panel");
+  const context = airContext();
+  const valid = validAirObservers();
+  const selector = selectOptions(valid.length ? valid.map(o => [String(o.key),o.id+" · "+asLocalUTC(o.time).replace("T"," ")+" UTC"]) :
+    [["","Map centre · no dated observation"]], context.o ? String(context.o.key) : "");
+  const radius = selectOptions([["25","25 km"],["50","50 km"],["75","75 km"],["100","100 km"],["150","150 km"]],String(context.radius));
+  const filters = node("div",null,"air-filters");
+  filters.append(labelField("Sighting (UTC)",selector),labelField("Search radius",radius));
+  const replay = anchor("Open ADSB.lol replay",replayLink(context));
+  replay.classList.add("air-replay");
+  const status = node("p",null,"hint");
+  status.setAttribute("role","status");
+  const report = node("p",null,"hint");
+  const type = selectOptions([["drone","DroneScout / Remote ID"],["adsb","ADS-B"]],"drone");
+  const input = inputField("file","",{accept:".gpx,.kml,.csv,.geojson,.json,.gz,application/gpx+xml,application/vnd.google-earth.kml+xml,text/csv,application/json",multiple:true});
+  const actions = node("div",null,"tool-actions air-actions");
+  const show = button("Show on map",() => {const ctx = update(); fitAirTracks(ctx); if (!ctx.o) refreshAirTracks(); $("dialog").close();});
+  const png = button("Map PNG",() => {
+    let ctx = update();
+    fitAirTracks(ctx);
+    if (!ctx.o) ctx = refreshAirTracks();
+    saveAirSnapshot(ctx);
+  });
+  png.title = t("Map PNG uses the embedded offline basemap.");
+  const clear = button("Clear tracks",() => {clearAirTracks(); status.textContent = ""; update();});
+  actions.append(show,png,clear);
+  const update = () => {
+    airSelection = {key:Number(selector.value),radius:Number(radius.value)};
+    const current = refreshAirTracks();
+    replay.href = replayLink(current);
+    replay.textContent = t(current.stamp ? "Open ADSB.lol replay" : "Open ADSB.lol map");
+    show.disabled = !airFiles.size;
+    png.disabled = !airFiles.size;
+    clear.disabled = !airFiles.size;
+    if (!airFiles.size) report.textContent = t("No local tracks loaded.");
+    else {
+      const dated = visibleAirTracks.filter(track=>track.closest).length;
+      report.textContent = (current.time === null ? msg("{0} visible tracks · no sighting time",fmt(visibleAirTracks.length)) :
+        msg("{0} time-matched tracks · ±5 min",fmt(dated))) +
+        (visibleAirTracks.some(track=>track.undated) ? " · " + t("Dashed tracks have no timestamp") : "");
+      if (!visibleAirTracks.length) report.textContent += " · " + t("No imported points match the selected extent and time.");
+    }
+    return current;
+  };
+  selector.onchange = radius.onchange = update;
+  input.onchange = async () => {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    const source = type.value;
+    input.disabled = true;
+    clear.disabled = true;
+    try {
+      if (files.length > 12) throw Error("Select up to 12 track files at once.");
+      const count = await importAirFiles(files,source);
+      status.textContent = msg("{0} track points loaded from {1} files.",fmt(count),fmt(files.length));
+      update();
+    } catch (e) {status.textContent = t(e.message);}
+    finally {input.value = ""; input.disabled = false; clear.disabled = !airFiles.size;}
+  };
+  const imports = node("div",null,"air-import");
+  imports.append(labelField("Track source",type),labelField("Import tracks",input));
+  const links = node("ul",null,"air-links");
+  const resources = [
+    ["ADSB.lol open archive","https://www.adsb.lol/docs/open-data/historical"],
+    ["Flightradar24 playback","https://www.flightradar24.com/"],
+    ["ADS-B Exchange","https://globe.adsbexchange.com/"],
+    ["dipul map","https://maptool-dipul.dfs.de/"],
+    ["dipul temporary restrictions","https://www.dipul.de/homepage/de/temporaere-betriebseinschraenkungen/"],
+    ["DroneScout (Android / iOS)","https://dronescout.co/app/"],
+    ["Dronetag Drone Scanner","https://play.google.com/store/apps/details?id=com.dronetag.dronescanner2"]
+  ];
+  for (const [label,url] of resources) {
+    const li = node("li"); li.append(anchor(label,url)); links.append(li);
+  }
+  body.append(filters,replay,
+    node("p","The replay opens at the sighting minute. ADSB.lol receives the time and approximate map centre.", "hint"),
+    imports,node("p","DroneScout: GPX or CSV. ADS-B: single-aircraft KML or readsb JSON/JSON.GZ, timed CSV or GeoJSON.", "hint"),
+    node("p","In ADSB.lol, select an aircraft and use its KML export. Imported files stay in this browser.", "hint"),
+    status,report,actions,
+    node("p","A matching track is a lead. Missing tracks or timestamps leave the sighting unresolved.", "hint"),
+    node("h3","External links"),links
+  );
+  update();
+  showDialog("Air traffic",body);
+}
+
+function saveAirSnapshot(context) {
+  // Only same-document canvases are drawn. Online map images stay outside the evidence PNG.
+  mapDraw();
+  const size = map.getSize();
+  const w = size.x, h = size.y, header = 51, footer = 104;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h+header+footer;
+  const ctx = canvas.getContext("2d");
+  const background = darkTheme ? "#172938" : "#f6faf9";
+  const ink = darkTheme ? "#dcecf1" : "#152a39";
+  ctx.fillStyle = background; ctx.fillRect(0,0,w,canvas.height);
+  ctx.drawImage(baseCanvas,0,header,w,h);
+  if (showGrid) ctx.drawImage(gridCanvas,0,header,w,h);
+  const plot = latlng => map.latLngToContainerPoint(latlng);
+  const line = (points, color, width, dashed = false) => {
+    if (!points.length) return;
+    ctx.beginPath();
+    const first = plot(points[0]); ctx.moveTo(first.x,first.y);
+    for (const point of points.slice(1)) {const xy = plot(point); ctx.lineTo(xy.x,xy.y);}
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dashed ? [4,4] : []); ctx.stroke(); ctx.setLineDash([]);
+  };
+  const mark = (p,color,r,label) => {
+    const xy = plot(p);
+    ctx.beginPath(); ctx.arc(xy.x,xy.y,r,0,2*Math.PI);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
+    if (label) {
+      ctx.font = "bold 12px system-ui,sans-serif";
+      ctx.strokeStyle = background; ctx.lineWidth = 3;
+      ctx.strokeText(label,xy.x+r+3,xy.y+4);
+      ctx.fillStyle = ink; ctx.fillText(label,xy.x+r+3,xy.y+4);
+    }
+  };
+  ctx.save(); ctx.translate(0,header);
+  ctx.beginPath(); ctx.rect(0,0,w,h); ctx.clip();
+  for (const track of visibleAirTracks) {
+    const color = airColors()[track.type];
+    for (const part of track.segments) {
+      if (part.length === 1) mark(ll(part[0]),color,3);
+      else line(part.map(ll),color,2.4,part[0].time === null);
+    }
+    if (track.closest) mark(ll(track.closest),color,4.5,track.name);
+  }
+  for (const o of observers.filter(o=>o.position)) {
+    const angle = airNumber(o.bearing);
+    if (angle !== null && angle >= 0 && angle <= 360) {
+      const reach = Math.max(10000,(context.radius * 1500));
+      const path = Array.from({length:9},(_,i)=>localLatLng(o.position,destination(o.position,angle,reach*i/8)));
+      line(path,o.color,1.5,true);
+    }
+    mark(ll(o.position),o.color,5.5,o.id);
+  }
+  if (analysisResult?.estimate) {
+    const estimate = analysisResult.estimate;
+    const ellipse = ellipseRing(analysisResult).map(([lon,lat])=>localLatLng(estimate,{lat,lon}));
+    line(ellipse,"#bd884f",1.3,true);
+    mark(ll(estimate),"#bd884f",5,t("Approximate intersection"));
+  }
+  ctx.fillStyle = ink; ctx.font = "bold 16px system-ui,sans-serif"; ctx.fillText("↑ N",w-42,25);
+  const width = Math.min(w*.3,85), y = h-17;
+  const scale = distance(pointFromMap(map.containerPointToLatLng([16,y])), pointFromMap(map.containerPointToLatLng([16+width,y])));
+  line([map.containerPointToLatLng([16,y]),map.containerPointToLatLng([16+width,y])],ink,2);
+  ctx.font = "11px system-ui,sans-serif"; ctx.fillText("≈ "+distText(scale),16,y-4);
+  ctx.restore();
+  ctx.fillStyle = ink;
+  ctx.font = "bold 17px system-ui,sans-serif"; ctx.fillText(t("CrossBear · Flight comparison"),10,22,w-20);
+  ctx.font = "12px system-ui,sans-serif";
+  const stamp = context.stamp ? context.stamp.replace("T"," ")+" UTC" : t("No sighting time");
+  ctx.fillText(stamp + " · " + msg("{0} km search radius",context.radius) + (context.stamp ? " · ±5 min" : ""),10,40,w-20);
+  const types = [...new Set(visibleAirTracks.map(track=>track.type))];
+  for (const [i,type] of types.entries()) {
+    ctx.fillStyle = airColors()[type]; ctx.fillRect(10+i*116,h+header+11,12,3);
+    ctx.fillStyle = ink; ctx.fillText(airSources[type],28+i*116,h+header+17,w-32-i*116);
+  }
+  const filenames = [...new Set(visibleAirTracks.map(track=>track.file))].join(", ");
+  ctx.fillText(msg("Local tracks · {0}",filenames || t("No points in view")),10,h+header+38,w-20);
+  ctx.fillText(msg("Centre {0}",decimal(context.center,4))+" · "+msg("Snapshot {0}",new Date().toISOString()),10,h+header+55,w-20);
+  ctx.fillText(t("Dashed tracks have no timestamp")+" · "+t("Regional vector map"),10,h+header+72,w-20);
+  ctx.fillText("© OpenStreetMap contributors (ODbL) · Marine Regions / VLIZ (CC BY 4.0)",10,h+header+90,w-20);
+  const filename = t("CrossBear") + "-flight-" + (context.stamp || new Date().toISOString().slice(0,19)).replaceAll(":","-") + ".png";
+  canvas.toBlob(blob => {if (blob) download(blob,filename,"image/png");},"image/png");
+}
+
+const dipulSource = "https://uas-betrieb.de/geoservices/dipul/ows";
+const dipulCredits = '<a href="https://www.dipul.de/homepage/de/informationen/geografische-gebiete/wfs-wms/" target="_blank" rel="noopener">dipul</a> · <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a>';
+const dipulLayers = [
+  "flughaefen","flugplaetze","kontrollzonen","flugbeschraenkungsgebiete","temporaere_betriebseinschraenkungen"
+];
+const dipulDetail = [
+  "bundesautobahnen","bundesstrassen","bahnanlagen","binnenwasserstrassen","seewasserstrassen","schifffahrtsanlagen",
+  "wohngrundstuecke","freibaeder","industrieanlagen","kraftwerke","umspannwerke","stromleitungen","windkraftanlagen",
+  "justizvollzugsanstalten","militaerische_anlagen","labore","behoerden","diplomatische_vertretungen",
+  "internationale_organisationen","polizei","sicherheitsbehoerden","krankenhaeuser","nationalparks","naturschutzgebiete",
+  "ffh-gebiete","vogelschutzgebiete"
+];
+map.createPane("dipulPane").style.zIndex = 305;
+let dipulEnabled = false, dipulOverlay = null, dipulRequest = null, dipulTimer = null;
+
+function toggleDipul(on) {
+  dipulEnabled = on && navigator.onLine;
+  $("dipul").setAttribute("aria-pressed",String(dipulEnabled));
+  clearTimeout(dipulTimer);
+  if (dipulRequest) {dipulRequest.remove(); dipulRequest = null;}
+  if (dipulOverlay) {dipulOverlay.remove(); dipulOverlay = null;}
+  if (dipulEnabled) {
+    map.attributionControl.addAttribution(dipulCredits);
+    queueDipul();
+  } else map.attributionControl.removeAttribution(dipulCredits);
+}
+
+function queueDipul() {
+  if (!dipulEnabled) return;
+  clearTimeout(dipulTimer);
+  dipulTimer = setTimeout(updateDipul,450);
+}
+
+function updateDipul() {
+  if (!dipulEnabled) return;
+  if (dipulRequest) {dipulRequest.remove(); dipulRequest = null;}
+  const bounds = map.getBounds();
+  if (map.getZoom() < 6 || !bounds.overlaps(L.latLngBounds([46,4],[56.5,16.5]))) {
+    if (dipulOverlay) {dipulOverlay.remove(); dipulOverlay = null;}
+    return;
+  }
+  const sw = map.options.crs.project(bounds.getSouthWest()), ne = map.options.crs.project(bounds.getNorthEast());
+  const size = map.getSize(), ratio = Math.min(1,950/Math.max(size.x,size.y));
+  const layers = map.getZoom() >= 10 ? [...dipulLayers,...dipulDetail] : dipulLayers;
+  const url = new URL(dipulSource);
+  url.search = new URLSearchParams({
+    service:"WMS",version:"1.1.1",request:"GetMap",layers:layers.join(","),styles:"",
+    format:"image/png",transparent:"true",srs:"EPSG:3857",bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(","),
+    width:String(Math.max(1,Math.round(size.x*ratio))),height:String(Math.max(1,Math.round(size.y*ratio)))
+  });
+  const overlay = L.imageOverlay(url.href,bounds,{pane:"dipulPane",opacity:0,interactive:false,alt:t("dipul UAS zones")});
+  dipulRequest = overlay;
+  overlay.on("load",() => {
+    if (dipulRequest !== overlay) return;
+    if (dipulOverlay) dipulOverlay.remove();
+    dipulOverlay = overlay.setOpacity(.55);
+    dipulRequest = null;
+  });
+  overlay.on("error",() => {
+    if (dipulRequest !== overlay) return;
+    overlay.remove(); dipulRequest = null;
+    if (dipulOverlay) {dipulOverlay.remove(); dipulOverlay = null;}
+    mapNotice(t("dipul unavailable. Open the official map from Air traffic."));
+  });
+  overlay.addTo(map);
+}
+
+$("dipul").onclick = () => toggleDipul(!dipulEnabled);
+$("airTraffic").onclick = openAirTraffic;
+const airNetwork = () => {$("dipul").disabled = !navigator.onLine; if (!navigator.onLine) toggleDipul(false);};
+addEventListener("online",airNetwork);
+addEventListener("offline",airNetwork);
+map.on("moveend resize", queueDipul);
+airNetwork();
 </script>
 </body>
 </html>
