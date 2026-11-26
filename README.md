@@ -5,7 +5,7 @@ Ein Portal für eigenständige Webwerkzeuge im MOwlSINT-Design (Elfenbein, Dark 
 ## Verfügbare Anwendungen
 
 - **Startseite:** https://mowlsint.github.io/toolz/
-- **MD ↔ PDF Studio:** https://mowlsint.github.io/toolz/md-pdf/ – Markdown → PDF, PDF → Markdown (PDF.js mit eingebetteten Unicode-Schriftarten), Scan-OCR nur für nicht lesbare Seiten, Bild → PDF und Bild → Markdown per OCR.
+- **MD ↔ PDF Studio:** https://mowlsint.github.io/toolz/md-pdf/ – Bis zu 35 PDFs als eine Markdown-Datei oder bis zu 35 Markdown-/Textdateien als ein PDF zusammenführen (maximal 10 MB pro Stapel). PDF-Texterkennung mit PDF.js, Scan-OCR, Bild → PDF und Bild → Markdown.
 - **Geo Converter:** https://mowlsint.github.io/toolz/geo-converter/ – KML, CSV und GeoJSON in alle sechs Richtungen umwandeln; mit Spaltenzuordnung, Tabellen- und schematischer Geometrievorschau sowie Offline-Download.
 - **White Lightning:** https://mowlsint.github.io/toolz/white-lightning/ – Lokale Rohdatendestillerie für Outlook-MSG, EML, PDF und Text. Textdestillat und strukturierter JSON-Export mit getrennten Ereignis-, Melde- und Publikationsdaten; ohne KI und ohne Lagebild-Erstellung.
 - **Moonshine:** https://mowlsint.github.io/toolz/moonshine/ – Lokale deutschsprachige Lagebildredaktion (v4.4 Testfassung) mit White-Lightning-JSON/MD, Moonshine-v4.3-Klartext, Datumsprüfung, Fachrubriken, PDF/MD/TXT und Arbeitsstand. [Gemeinsame Anleitung](moonshine/ANLEITUNG.md).
@@ -33,6 +33,8 @@ Weitere Tools können später unter eigenen Verzeichnissen ergänzt und von der 
 ## Datenschutz und Grenzen
 
 Die Dateien werden **lokal im Browser** verarbeitet und **nicht** auf einen MOwlSINT-Server hochgeladen. Die PDF-Ausgabe erfolgt über den Browser-Druckdialog als „Als PDF speichern“.
+
+Für einen Stapel mehrere gleichartige Dateien in der Dateiauswahl markieren oder gemeinsam in das Fenster ziehen. Die Reihenfolge der Dateiliste bleibt erhalten. Beim PDF-Import steht der jeweilige Dateiname als Überschrift im gemeinsamen Markdown. Beim PDF-Export beginnt jede Quelldatei auf einer eigenen Seite.
 
 Die Konvertierung gescannter PDFs nutzt bei Bedarf **PDF.js** und **Tesseract.js** im Browser. Für den ersten OCR-Aufruf müssen Programmdateien und deutsche/englische Sprachmodelle aus dem Internet geladen werden. Eine dauerhaft vollständig offline funktionsfähige GitHub-Pages-Version ist noch nicht garantiert. OCR-Texte, Tabellen und Zahlen müssen geprüft werden.
 

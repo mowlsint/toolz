@@ -126,6 +126,8 @@
 .ocr-status.err{border-left-color:#B06B43;background:#FFF0E7;color:#895033}
 .ocr-check{display:block;width:100%;font-size:11px!important;padding:7px!important}
 .pdf-import-card .two .btn{white-space:normal;min-height:38px}
+.pdf-import-status ul{margin:6px 0 0;padding-left:17px}
+@media(max-width:880px){.workflow.layout-measure .preview-pane{display:block}}
 </style>
 <style id="printPageSize">@page { size: A4 portrait; margin: 0; }</style>
 <script src="./browser-ocr.js"></script>
@@ -134,8 +136,8 @@
 <header class="topbar">
   <div class="brand"><div class="brand-logo" title="MOwlSINT – Original-Eule"><img src="data:image/webp;base64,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" alt="MOwlSINT-Eule"></div><div><b>MD ↔ PDF Studio</b><small>Dokumente setzen · komplett offline</small></div></div>
   <a class="btn ghost" href="../" aria-label="Zur Toolz-Startseite">← TOOLZ</a><span class="offline">● Verarbeitung im Browser</span><div class="top-spacer"></div>
-  <button class="btn secondary-action" id="openMdTop"><span class="full-label">＋ Markdown öffnen</span><span class="mobile-label">↑ MD</span></button>
-  <button class="btn secondary-action" id="openPdfTop" title="PDF auslesen und als editierbares Markdown übernehmen"><span class="full-label">↑ PDF → Markdown</span><span class="mobile-label">↑ PDF</span></button>
+  <button class="btn secondary-action" id="openMdTop" title="Markdown-Dateien für ein gemeinsames PDF öffnen"><span class="full-label">＋ Markdown öffnen</span><span class="mobile-label">↑ MD</span></button>
+  <button class="btn secondary-action" id="openPdfTop" title="PDF-Dateien zu einem Markdown-Dokument zusammenführen"><span class="full-label">↑ PDF → Markdown</span><span class="mobile-label">↑ PDF</span></button>
   <button class="btn secondary-action" id="saveMdTop">↓ .md sichern</button>
   <button class="btn primary large" id="printTop"><span class="btn-icon">▣</span><span class="full-label">Als PDF speichern</span><span class="mobile-label">PDF</span></button>
 </header>
@@ -144,8 +146,8 @@
     <div class="side-title">MOwlSINT · MD ↔ PDF</div>
     <div class="pdf-import-card">
       <strong>PDF → Markdown</strong>
-      <p class="help">PDF in editierbares Markdown wandeln. Unicode-PDF-Texterkennung (auch Magic-Paws-Schriften). OCR nur bei Scan-Seiten. Keine Dokument-Uploads.</p>
-      <button class="btn pdf-import-button" type="button" id="openPdfSide">↑ PDF auswählen</button>
+      <p class="help" id="batchHelp">PDF- oder Markdown-Dateien auswählen oder ins Fenster ziehen. Pro Stapel bis zu 35 gleichartige Dateien und insgesamt 10 MB. Jede Quelldatei beginnt im Ausgabe-PDF auf einer neuen Seite.</p>
+      <button class="btn pdf-import-button" type="button" id="openPdfSide" aria-describedby="batchHelp">↑ PDF-Dateien auswählen</button>
       <label class="check"><input type="checkbox" id="pdfDetectHeadings" checked> Überschriften erkennen</label>
       <label class="check"><input type="checkbox" id="pdfDetectTables" checked> Tabellen rekonstruieren</label>
       <label class="check"><input type="checkbox" id="pdfCollectLinks" checked> Weblinks als Verweisliste</label>
@@ -244,10 +246,10 @@
   </section>
 </div>
 <nav class="mobile-tabs" id="mobileTabs"><button data-view="settings">⚙ Einstellungen</button><button data-view="editor">✎ Markdown</button><button data-view="preview" class="active">▣ Vorschau</button></nav>
-<input type="file" id="pdfFile" accept=".pdf,application/pdf" hidden>
+<input type="file" id="pdfFile" accept=".pdf,application/pdf" multiple hidden>
 <input type="file" id="imagePdfFile" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,.png,.jpg,.jpeg,.webp,.bmp,.gif" multiple hidden>
 <input type="file" id="imageOcrFile" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,.png,.jpg,.jpeg,.webp,.bmp,.gif" hidden>
-<input type="file" id="mdFile" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+<input type="file" id="mdFile" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden>
 <input type="file" id="imageFiles" accept="image/*" multiple hidden>
 <input type="file" id="settingsFile" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3409,6 +3411,8 @@ const $=id=>document.getElementById(id);
 const editor=$('editor'),pages=$('pages'),canvas=$('canvas'),workflow=$('workflow');
 const CONFIG_IDS=['titleInput','pdfName','format','orientation','theme','font','fontSize','lineHeight','marginPreset','marginH','marginV','pageNumbers','numberPosition','startNumber','showTotal','coverToggle','subtitle','author','tocToggle','headerToggle','headerText','footerToggle','footerText','linkBase','autoPathLinks'];
 const CHECKS=new Set(['pageNumbers','showTotal','coverToggle','tocToggle','headerToggle','footerToggle','autoPathLinks']);
+const DOCUMENT_BREAK='\n\n<!-- md-pdf:document -->\n\n';
+const MAX_BATCH_FILES=35,MAX_BATCH_BYTES=10_000_000;
 const PAPER={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 const px=mm=>mm*96/25.4;
 const defaults={titleInput:'',pdfName:'',format:'A4',orientation:'portrait',theme:'report',font:'auto',fontSize:'10',lineHeight:'1.42',marginPreset:'normal',marginH:'20',marginV:'20',pageNumbers:true,numberPosition:'center',startNumber:'1',showTotal:true,coverToggle:false,subtitle:'',author:'',tocToggle:false,headerToggle:false,headerText:'{title}',footerToggle:false,footerText:'',linkBase:'',autoPathLinks:true};
@@ -3515,8 +3519,66 @@ clean(template.content);return template.content}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // Apply a transform only outside fenced code (``` / ~~~).
 function outsideFences(text,change){let kind='',length=0;return text.split('\n').map(line=>{const m=line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);if(kind){if(m&&m[1][0]===kind&&m[1].length>=length&&!m[2].trim())kind='';return line}if(m){kind=m[1][0];length=m[1].length;return line}return change(line)}).join('\n')}
-function processFootnotes(text){const defs=new Map(),refs=[];const lines=text.split('\n'),kept=[];let kind='',length=0;for(let i=0;i<lines.length;i++){const line=lines[i],f=line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);if(kind){kept.push(line);if(f&&f[1][0]===kind&&f[1].length>=length&&!f[2].trim())kind='';continue}if(f){kind=f[1][0];length=f[1].length;kept.push(line);continue}const m=line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);if(m){let val=m[2];while(i+1<lines.length&&/^(?: {4}|\t)\S/.test(lines[i+1]))val+='\n'+lines[++i].replace(/^(?: {4}|\t)/,'');defs.set(m[1],val)}else kept.push(line)}const src=outsideFences(kept.join('\n'),line=>{const chunks=line.split(/(`+[^`\n]*`+)/g);return chunks.map((chunk,i)=>{if(i%2===1)return chunk;return chunk.replace(/\[\^([^\]]+)\]/g,(full,id)=>{if(!defs.has(id))return full;let num=refs.indexOf(id)+1;if(!num){refs.push(id);num=refs.length}return '<sup><a href="#fn-'+slug(id)+'">'+num+'</a></sup>'})}).join('')});return{src,defs,refs}}
-function renderMarkdown(){const fragment=document.createElement('div');fragment.className='md-doc';const {src,defs,refs}=processFootnotes(editor.value.replace(/\r\n?/g,'\n'));const content=outsideFences(src,line=>/^(?:\s*<!--\s*pagebreak\s*-->\s*|\s*\\pagebreak\s*)$/i.test(line)?'<div data-page-break="yes"></div>':line);let parsed='';try{parsed=marked.parse(content,{gfm:true,breaks:false,mangle:false,headerIds:false})}catch(err){notify('Markdown konnte nicht gelesen werden: '+err.message)}fragment.appendChild(sanitize(parsed));const counts=new Map();for(const h of fragment.querySelectorAll('h1,h2,h3,h4,h5,h6')){const base=slug(h.textContent);const next=counts.get(base)||0;counts.set(base,next+1);const id=next?base+'-'+next:base;h.id=id;h.dataset.tocRef=id}if(refs.length){const section=document.createElement('section');section.className='endnotes';const h=document.createElement('h2');h.textContent='Anmerkungen';section.append(h);const ol=document.createElement('ol');for(const id of refs){const li=document.createElement('li');li.id='fn-'+slug(id);li.append(sanitize(marked.parse(defs.get(id)||'',{gfm:true,mangle:false,headerIds:false})));ol.append(li)}section.append(ol);fragment.append(section)}if(settings.autoPathLinks)autolinkParenthesizedPaths(fragment);return fragment}
+function processFootnotes(text,prefix){const defs=new Map(),refs=[];const lines=text.split('\n'),kept=[];let kind='',length=0;for(let i=0;i<lines.length;i++){const line=lines[i],f=line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);if(kind){kept.push(line);if(f&&f[1][0]===kind&&f[1].length>=length&&!f[2].trim())kind='';continue}if(f){kind=f[1][0];length=f[1].length;kept.push(line);continue}const m=line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);if(m){let val=m[2];while(i+1<lines.length&&/^(?: {4}|\t)\S/.test(lines[i+1]))val+='\n'+lines[++i].replace(/^(?: {4}|\t)/,'');defs.set(m[1],val)}else kept.push(line)}const src=outsideFences(kept.join('\n'),line=>{const chunks=line.split(/(`+[^`\n]*`+)/g);return chunks.map((chunk,i)=>{if(i%2===1)return chunk;return chunk.replace(/\[\^([^\]]+)\]/g,(full,id)=>{if(!defs.has(id))return full;let num=refs.indexOf(id)+1;if(!num){refs.push(id);num=refs.length}return '<sup><a href="#'+prefix+slug(id)+'">'+num+'</a></sup>'})}).join('')});return{src,defs,refs}}
+function renderMarkdownSection(text,headingIds,footnotePrefix){
+ const {src,defs,refs}=processFootnotes(text,footnotePrefix);
+ const content=outsideFences(src,line=>/^(?:\s*<!--\s*pagebreak\s*-->\s*|\s*\\pagebreak\s*)$/i.test(line)?'<div data-page-break="yes"></div>':line);
+ const fragment=sanitize(marked.parse(content,{gfm:true,breaks:false,mangle:false,headerIds:false}));
+ const localIds=new Map();
+ for(const h of fragment.querySelectorAll('h1,h2,h3,h4,h5,h6')){
+  const base=slug(h.textContent);
+  let localId=base,sequence=1;
+  while(localIds.has(localId))localId=base+'-'+sequence++;
+  let id=localId;
+  while(headingIds.has(id))id=base+'-'+sequence++;
+  headingIds.add(id);
+  localIds.set(localId,id);
+  h.id=id;
+  h.dataset.tocRef=id;
+ }
+ for(const a of fragment.querySelectorAll('a[data-link-kind="internal"]')){
+  const target=localIds.get(a.getAttribute('href').slice(1));
+  if(target)a.setAttribute('href','#'+target);
+ }
+ if(refs.length){
+  const section=document.createElement('section');
+  section.className='endnotes';
+  const h=document.createElement('h2');
+  h.textContent='Anmerkungen';
+  const ol=document.createElement('ol');
+  for(const id of refs){
+   const li=document.createElement('li');
+   li.id=footnotePrefix+slug(id);
+   li.append(sanitize(marked.parse(defs.get(id)||'',{gfm:true,mangle:false,headerIds:false})));
+   ol.append(li);
+  }
+  section.append(h,ol);
+  fragment.append(section);
+ }
+ return fragment;
+}
+function renderMarkdown(){
+ const fragment=document.createElement('div');
+ fragment.className='md-doc';
+ const sections=editor.value.replace(/\r\n?/g,'\n').split(DOCUMENT_BREAK);
+ const headingIds=new Set();
+ for(const [index,text] of sections.entries()){
+  try{
+   const prefix=sections.length===1?'fn-':'fn-d'+(index+1)+'-';
+   const section=renderMarkdownSection(text,headingIds,prefix);
+   if(index){
+    const separator=document.createElement('div');
+    separator.dataset.pageBreak='yes';
+    fragment.append(separator);
+   }
+   fragment.append(section);
+  }catch(err){
+   lastWarnings.push('Markdown konnte nicht gelesen werden: '+err.message);
+  }
+ }
+ if(settings.autoPathLinks)autolinkParenthesizedPaths(fragment);
+ return fragment;
+}
 // Literal (path) is not standard Markdown link syntax. Opt-in intelligent linking of
 // document-folder paths helps with prose such as "unter (/home/mowlsint/)".
 function autolinkParenthesizedPaths(root){
@@ -3557,22 +3619,108 @@ function splitText(node,body){const full=node.textContent.length;if(full<3)retur
 function splitList(node,body){const childs=[...node.children];if(!childs.length)return null;const left=node.cloneNode(false),right=node.cloneNode(false);let i=0;for(;i<childs.length;i++){left.append(childs[i].cloneNode(true));if(!fits(body,left)){left.lastChild.remove();break}}if(i===0)return null;for(;i<childs.length;i++)right.append(childs[i].cloneNode(true));if(node.tagName==='OL'&&i<childs.length){let start=Number(node.getAttribute('start')||1);right.setAttribute('start',start+i)}return[left,right.children.length?right:null]}
 function splitTable(node,body){const rows=[...node.querySelectorAll('tbody > tr')];if(rows.length<2)return null;const base=node.cloneNode(false);const h=node.querySelector('thead');if(h)base.append(h.cloneNode(true));const tbody=document.createElement('tbody');base.append(tbody);let count=0;for(const row of rows){tbody.append(row.cloneNode(true));if(!fits(body,base)){tbody.lastChild.remove();break}count++}if(count<1||count===rows.length)return null;const rem=node.cloneNode(false);if(h)rem.append(h.cloneNode(true));const rb=document.createElement('tbody');for(let j=count;j<rows.length;j++)rb.append(rows[j].cloneNode(true));rem.append(rb);return[base,rem]}
 function splitBlock(node,body){if(node.tagName==='TABLE')return splitTable(node,body);if(['UL','OL','BLOCKQUOTE','SECTION'].includes(node.tagName)){const r=splitList(node,body);if(r)return r}if(node.tagName==='PRE')return splitText(node,body);if(['P','LI','BLOCKQUOTE','DIV'].includes(node.tagName))return splitText(node,body);return null}
-function groupPages(blocks,type){let current=createPage(type);if(!blocks.length)return;const queue=[...blocks].map(n=>n.cloneNode(true));let guard=0;while(queue.length&&guard++<12000){const node=queue.shift();if(node.dataset?.pageBreak==='yes'){if(current.body.children.length>0)current=createPage(type);continue}if(fits(current.body,node)){current.body.append(node);continue}
- const split=splitBlock(node,current.body);if(split){current.body.append(split[0]);current=createPage(type);if(split[1])queue.unshift(split[1]);continue}
- if(current.body.children.length){const last=current.body.lastElementChild;if(last&&/^H[1-6]$/.test(last.tagName)){last.remove();current=createPage(type);current.body.append(last);queue.unshift(node);continue}current=createPage(type);queue.unshift(node);continue}
- current.body.append(node);lastWarnings.push('Ein sehr großes Element passt nicht auf eine Seite und könnte abgeschnitten werden.');current=createPage(type)}if(guard>=12000)lastWarnings.push('Das Dokument ist sehr groß; die Seiteneinteilung wurde begrenzt.');
-// Remove an empty last page, if any.
-if(current.body.childNodes.length===0&&pages.children.length>1)current.frame.remove()}
+function groupPages(blocks,type){
+ let current=createPage(type);
+ const pending=blocks.map(node=>node.cloneNode(true)).reverse();
+ while(pending.length){
+  const node=pending.pop();
+  if(node.dataset?.pageBreak==='yes'){
+   if(current.body.children.length)current=createPage(type);
+   continue;
+  }
+  if(fits(current.body,node)){
+   current.body.append(node);
+   continue;
+  }
+  const split=splitBlock(node,current.body);
+  if(split){
+   current.body.append(split[0]);
+   if(split[1]){
+    current=createPage(type);
+    pending.push(split[1]);
+   }
+   continue;
+  }
+  if(current.body.children.length){
+   const last=current.body.lastElementChild;
+   const carryHeading=current.body.children.length>1&&/^H[1-6]$/.test(last.tagName);
+   current=createPage(type);
+   if(carryHeading)current.body.append(last);
+   pending.push(node);
+   continue;
+  }
+  current.body.append(node);
+  lastWarnings.push('Ein sehr großes Element passt nicht auf eine Seite und könnte abgeschnitten werden.');
+  current=createPage(type);
+ }
+ if(!current.body.childNodes.length&&pages.children.length>1)current.frame.remove();
+}
 function buildCover(){const content=document.createElement('div');content.className='cover';const kicker=document.createElement('div');kicker.className='cover-kicker';kicker.textContent='Dokument';const h=document.createElement('h1');h.className='cover-title';h.textContent=currentTitle();const s=document.createElement('div');s.className='cover-subtitle';s.textContent=settings.subtitle||'';const meta=document.createElement('div');meta.className='cover-meta';meta.textContent=[settings.author,currentDate()].filter(Boolean).join(' · ');content.append(kicker,h,s,meta);const p=createPage('cover');p.body.append(content)}
 function assignNumbers(){const list=[...pages.children],main=list.filter(f=>f.dataset.kind==='main');let first=Number(settings.startNumber)||1;for(const [i,frame] of main.entries()){if(!settings.pageNumbers)continue;const n=first+i,all=first+main.length-1;const label=settings.showTotal?'Seite '+n+' von '+all:String(n);const mark=document.createElement('div');mark.className='page-number '+settings.numberPosition+(settings.footerToggle?' if-footer':'');mark.textContent=label;frame.querySelector('.paper').append(mark)}return{count:list.length,main:main.length}}
 function updateTOCPages(){let pageMap=new Map();for(const [idx,frame] of [...pages.children].entries())for(const h of frame.querySelectorAll('[data-toc-ref]')){if(!pageMap.has(h.dataset.tocRef))pageMap.set(h.dataset.tocRef,idx+1)}const mainStart=[...pages.children].findIndex(x=>x.dataset.kind==='main');for(const f of pages.querySelectorAll('.toc-entry')){const pg=pageMap.get(f.dataset.target);const label=f.querySelector('.toc-pg');label.textContent=pg?(pg-mainStart-1+Number(settings.startNumber)):'–'}}
-function layout(){rev++;lastWarnings=[];setSettingsFromInputs();saveLocal();pages.replaceChildren();const sz=getPaper();$('printPageSize').textContent='@page { size: '+(settings.format==='Letter'?'letter':settings.format.toLowerCase())+' '+settings.orientation+'; margin:0; }';const content=renderMarkdown();if(settings.coverToggle)buildCover();if(settings.tocToggle)groupPages([...createTOC(content).children],'toc');groupPages([...content.children],'main');updateTOCPages();assignNumbers();updateScale();const linkEls=[...pages.querySelectorAll('.md-doc a[href]')],tally={web:0,email:0,internal:0,file:0,relative:0};for(const a of linkEls){const kind=a.dataset.linkKind;if(kind in tally)tally[kind]++}const linkInfo=$('linkInfo');linkInfo.textContent='Links: '+tally.web+' Web · '+tally.internal+' Kapitel · '+tally.file+' Dateien'+(tally.relative?' · '+tally.relative+' relative Pfade (Basisordner fehlt)':'')+'.';if(tally.relative){linkInfo.classList.add('warning')}else{linkInfo.classList.remove('warning')}const pagecount=pages.childElementCount;const words=editor.value.trim()?editor.value.trim().split(/\s+/).length:0;$('wordCount').textContent=words.toLocaleString('de-DE')+' Wörter · '+editor.value.length.toLocaleString('de-DE')+' Zeichen';$('pageCount').textContent=pagecount+' '+(pagecount===1?'Seite':'Seiten')+' · '+sz.w+' × '+sz.h+' mm';if(lastWarnings.length)notify(lastWarnings[0]);}
+function layout(){rev++;lastWarnings=[];setSettingsFromInputs();saveLocal();pages.replaceChildren();const sz=getPaper();$('printPageSize').textContent='@page { size: '+(settings.format==='Letter'?'letter':settings.format.toLowerCase())+' '+settings.orientation+'; margin:0; }';const content=renderMarkdown();
+ workflow.classList.add('layout-measure');
+ try{
+  if(settings.coverToggle)buildCover();
+  if(settings.tocToggle)groupPages([...createTOC(content).children],'toc');
+  groupPages([...content.children],'main');
+  updateTOCPages();
+  assignNumbers();
+  updateScale();
+ }finally{workflow.classList.remove('layout-measure')}
+ const linkEls=[...pages.querySelectorAll('.md-doc a[href]')],tally={web:0,email:0,internal:0,file:0,relative:0};for(const a of linkEls){const kind=a.dataset.linkKind;if(kind in tally)tally[kind]++}const linkInfo=$('linkInfo');linkInfo.textContent='Links: '+tally.web+' Web · '+tally.internal+' Kapitel · '+tally.file+' Dateien'+(tally.relative?' · '+tally.relative+' relative Pfade (Basisordner fehlt)':'')+'.';if(tally.relative){linkInfo.classList.add('warning')}else{linkInfo.classList.remove('warning')}const pagecount=pages.childElementCount;const words=editor.value.trim()?editor.value.trim().split(/\s+/).length:0;$('wordCount').textContent=words.toLocaleString('de-DE')+' Wörter · '+editor.value.length.toLocaleString('de-DE')+' Zeichen';$('pageCount').textContent=pagecount+' '+(pagecount===1?'Seite':'Seiten')+' · '+sz.w+' × '+sz.h+' mm';if(lastWarnings.length)notify(lastWarnings[0]);}
 function schedule(){clearTimeout(renderTimer);renderTimer=setTimeout(layout,260)}
 function updateScale(){const sz=getPaper(),w=px(sz.w),h=px(sz.h);const available=canvas.clientWidth-40;const auto=Math.max(.20,Math.min(1,available/w));const scale=zoomOverride===null?auto:zoomOverride;for(const f of pages.children){f.style.width=(w*scale)+'px';f.style.height=(h*scale)+'px';const paper=f.querySelector('.paper');paper.style.transform='scale('+scale+')'}$('zoomTag').textContent=zoomOverride===null?'Auto':Math.round(scale*100)+'%'}
 function makeFile(name,text,mime='text/plain;charset=utf-8'){const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function stem(){return (filename.replace(/\.(md|markdown|txt|pdf)$/i,'')||'Dokument').replace(/[\\/:*?"<>|]/g,'_')}
 function saveMarkdown(){makeFile(stem()+'.md',editor.value,'text/markdown;charset=utf-8')}
-function openMarkdown(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{editor.value=String(reader.result).replace(/^\uFEFF/,'');filename=file.name;$('fileNameTag').textContent=filename;settings.titleInput='';$('titleInput').value='';layout();notify('Markdown-Datei geladen: '+file.name)};reader.onerror=()=>notify('Datei konnte nicht gelesen werden.');reader.readAsText(file,'utf-8')}
+const isPdf=file=>/\.pdf$/i.test(file.name)||file.type==='application/pdf';
+const isMarkdown=file=>/\.(md|markdown|txt)$/i.test(file.name)||['text/markdown','text/plain'].includes(file.type);
+let documentImportBusy=false;
+function setDocumentImportBusy(busy){
+ documentImportBusy=busy;
+ for(const id of ['openMdTop','openPdfTop','openPdfSide','imageAsPdfButton','imageOcrButton'])$(id).disabled=busy;
+}
+function validateBatch(files,isExpected,label){
+ const invalid=files.find(file=>!isExpected(file));
+ if(invalid)throw Error('„'+invalid.name+'“ ist keine '+label+'-Datei.');
+ if(files.length>MAX_BATCH_FILES)throw Error('Maximal '+MAX_BATCH_FILES+' Dateien pro Stapel.');
+ if(files.length>1&&files.reduce((bytes,file)=>bytes+file.size,0)>MAX_BATCH_BYTES){
+  throw Error('Die Dateien dürfen zusammen höchstens 10 MB groß sein.');
+ }
+}
+function loadDocument(markdown,name,previous){
+ if(editor.value!==previous)throw Error('Der Editor wurde während des Imports geändert. Bitte erneut importieren.');
+ clearTimeout(renderTimer);
+ editor.value=markdown;
+ filename=name;
+ $('fileNameTag').textContent=name;
+ settings.titleInput='';$('titleInput').value='';
+ layout();
+}
+async function openMarkdown(files){
+ if(!files.length||documentImportBusy)return false;
+ const previous=editor.value;
+ let readingFile;
+ setDocumentImportBusy(true);
+ try{
+  validateBatch(files,isMarkdown,'Markdown- oder Text');
+  const sections=[];
+  for(const file of files){
+   readingFile=file;
+   sections.push((await file.text()).replace(/^\uFEFF/,''));
+  }
+  readingFile=null;
+  const name=files.length===1?files[0].name:'Markdown-Sammlung.md';
+  loadDocument(sections.join(DOCUMENT_BREAK),name,previous);
+  if(files.length>1&&window.matchMedia('(max-width:880px)').matches)mobileView('preview');
+  notify(files.length===1?'Markdown-Datei geladen: '+name:files.length+' Dateien zusammengeführt. Jetzt „Als PDF speichern“ wählen.');
+  return true;
+ }catch(error){
+  notify((readingFile?'„'+readingFile.name+'“ konnte nicht gelesen werden. ': '')+(error.message||error));
+  return false;
+ }finally{setDocumentImportBusy(false)}
+}
 // GitHub Pages version: Browser OCR uses PDF.js and Tesseract.js.
 function ocrUiStatus(message, ok){
  const el=$('ocrServiceStatus');el.textContent=message;
@@ -3583,63 +3731,94 @@ async function checkOcrBridge(){
  ocrUiStatus(ready?'✓ Browser-OCR bereit. Für den ersten Scan werden Sprachmodelle und Programmdateien geladen.':'OCR-Bibliothek nicht gefunden. Bitte die vollständige Toolz-Version aufrufen.',ready);
  return ready;
 }
-async function ocrLocally(file, opts, status){
- if(!window.MOwlBrowserOCR?.convert)throw Error('Browser-OCR nicht geladen. Bitte Seite neu laden.');
- return window.MOwlBrowserOCR.convert(file,opts,status);
-}
-let pdfImportBusy=false;
-async function importPDF(file){
- if(!file||pdfImportBusy)return;
- if(editor.value!==demo && !window.confirm('Das geladene Markdown im Editor durch den PDF-Inhalt ersetzen? Sichere vorher gegebenenfalls die bisherige Datei.'))return;
- const button=$('openPdfTop'),side=$('openPdfSide'),status=$('pdfImportStatus');
- pdfImportBusy=true;button.disabled=side.disabled=true;
+async function convertPDF(file,options,progress){
+ const ocr=window.MOwlBrowserOCR;
+ if(options.forceOCR){
+  if(!ocr?.convert)throw Error('Browser-OCR nicht geladen. Bitte Seite neu laden.');
+  return ocr.convert(file,options,progress);
+ }
+ let result;
  try{
-  const options={headings:$('pdfDetectHeadings').checked,tables:$('pdfDetectTables').checked,
-   links:$('pdfCollectLinks').checked,pagebreaks:$('pdfPageBreaks').checked};
-  let result, usedOCR=false,fastTextOk=false;
-  if($('pdfForceOCR').checked){
-    result=await ocrLocally(file,options,status);usedOCR=true;
-  }else{
-    try{
-      result=await window.MOwlBrowserOCR.extractPDF(file,options,message=>{status.textContent=message});
-      fastTextOk=true;
-    }catch(extractError){
-      status.textContent='Unicode-Leser nicht verfügbar. Einfachen Offline-Leser testen …';
-      try{
-        result=await window.MOwlPdfImport.convert(file,options,message=>{status.textContent=message});
-        result.warning=[result.warning,'PDF.js nicht verfügbar; Sonderzeichen bitte nachprüfen.'].filter(Boolean).join(' ');
-      }catch(oldError){
-        throw Error('PDF.js: '+(extractError?.message||extractError)+'; Offline-Leser: '+(oldError?.message||oldError));
-      }
-    }
-    if(fastTextOk && $('pdfAutoOCR').checked && result.scanPages?.length){
-      const original=result;
-      status.textContent='OCR nur für '+result.scanPages.length+' problematische Seite(n) …';
-      try{
-        result=await window.MOwlBrowserOCR.convertSelectedPDF(file,options,result,message=>{status.textContent=message});
-        usedOCR=true;
-      }catch(ocrError){
-        result=original;
-        result.warning=[result.warning,'OCR nicht verfügbar: '+(ocrError?.message||ocrError)].filter(Boolean).join(' ');
-      }
-    }
+  result=await ocr.extractPDF(file,options,progress);
+ }catch(extractError){
+  progress('Einfachen Offline-Leser testen …');
+  try{
+   result=await window.MOwlPdfImport.convert(file,options,progress);
+  }catch(offlineError){
+   throw Error('PDF.js: '+extractError.message+' · Offline-Leser: '+offlineError.message);
   }
-  result.method=result.method||(usedOCR?'ocr':'text');
-  editor.value=result.markdown;
-  filename=file.name.replace(/\.pdf$/i,'.md');
-  $('fileNameTag').textContent=filename;
-  settings.titleInput='';$('titleInput').value='';
-  layout();
-  status.textContent='✓ '+(result.method==='ocr'?'OCR · ':result.method==='mixed'?'Text + OCR · ':'Text-PDF · ')+result.pages+' Seite(n) · '+result.characters.toLocaleString('de-DE')+' Zeichen · '+result.headings+' Überschriften · '+result.tables+' Tabellen · '+result.links+' Webverweise.'+(result.warning?' '+result.warning:'');
-  status.classList.toggle('pdf-warning',Boolean(result.warning));
+  result.warning=[result.warning,'Offline-Leser verwendet. Sonderzeichen bitte nachprüfen.'].filter(Boolean).join(' ');
+  return result;
+ }
+ if(!options.autoOCR||!result.scanPages?.length)return result;
+ progress('OCR für '+result.scanPages.length+' problematische Seite(n) …');
+ try{
+  return await ocr.convertSelectedPDF(file,options,result,progress);
+ }catch(error){
+  result.warning=[result.warning,'OCR nicht verfügbar: '+error.message].filter(Boolean).join(' ');
+  return result;
+ }
+}
+function pdfSourceHeading(name){
+ // Escape Markdown punctuation so the heading shows the literal filename.
+ return '# '+name.replace(/[\r\n]+/g,' ').replace(/[!-/:-@\x5b-\x60{-~]/g,'\\$&');
+}
+async function importPDF(files){
+ if(!files.length||documentImportBusy)return false;
+ const status=$('pdfImportStatus'),previous=editor.value;
+ let readingFile;
+ setDocumentImportBusy(true);
+ try{
+  validateBatch(files,isPdf,'PDF');
+  if(previous!==demo&&!window.confirm('Das geladene Markdown durch den Inhalt der ausgewählten PDFs ersetzen?'))return false;
+  status.classList.remove('pdf-warning');
+  if(window.matchMedia('(max-width:880px)').matches)mobileView('settings');
+  const options={
+   headings:$('pdfDetectHeadings').checked,tables:$('pdfDetectTables').checked,
+   links:$('pdfCollectLinks').checked,pagebreaks:$('pdfPageBreaks').checked,
+   autoOCR:$('pdfAutoOCR').checked,forceOCR:$('pdfForceOCR').checked,
+   dpi:Number($('ocrDpi').value),language:$('ocrLanguage').value
+  };
+  const sections=[],warnings=[],multiple=files.length>1;
+  const totals={pages:0,characters:0,headings:0,tables:0,links:0};
+  for(const [index,file] of files.entries()){
+   readingFile=file;
+   const progress=message=>{status.textContent='Datei '+(index+1)+'/'+files.length+' · '+file.name+' · '+message};
+   const result=await convertPDF(file,options,progress);
+   for(const key of Object.keys(totals))totals[key]+=result[key];
+   sections.push(multiple?pdfSourceHeading(file.name)+'\n\n'+result.markdown:result.markdown);
+   if(result.warning)warnings.push(file.name+' · '+result.warning);
+  }
+  readingFile=null;
+  const name=multiple?'PDF-Sammlung.md':files[0].name.replace(/\.pdf$/i,'')+'.md';
+  loadDocument(sections.join(DOCUMENT_BREAK),name,previous);
+  status.textContent='✓ '+files.length+(multiple?' PDFs':' PDF')+' · '+totals.pages+(totals.pages===1?' Seite':' Seiten')+
+   ' · '+totals.characters.toLocaleString('de-DE')+' Zeichen · '+totals.headings+' Überschriften · '+totals.tables+' Tabellen · '+totals.links+' Webverweise.';
+  if(warnings.length){
+   const list=document.createElement('ul');
+   for(const warning of warnings){
+    const item=document.createElement('li');
+    item.textContent=warning;
+    list.append(item);
+   }
+   status.append(list);
+  }
+  status.classList.toggle('pdf-warning',Boolean(warnings.length));
   if(window.matchMedia('(max-width:880px)').matches)mobileView('editor');
-  notify('PDF als Markdown übernommen. Bitte prüfen und anschließend .md sichern.');
- }catch(error){status.textContent='PDF konnte nicht konvertiert werden: '+(error?.message||error);status.classList.add('pdf-warning');notify('PDF-Konvertierung fehlgeschlagen – siehe Hinweis links.');}
- finally{pdfImportBusy=false;button.disabled=side.disabled=false}
+  notify(warnings.length?'PDF-Inhalte übernommen. Hinweise unter Einstellungen prüfen.':'PDF-Inhalte übernommen. Jetzt „.md sichern“ wählen.');
+  return true;
+ }catch(error){
+  const message=(readingFile?'„'+readingFile.name+'“ · ':'')+(error.message||error);
+  status.textContent=message;
+  status.classList.add('pdf-warning');
+  notify(message);
+  return false;
+ }finally{setDocumentImportBusy(false)}
 }
 function addImages(files){let n=0;for(const f of files){if(!/^image\/(png|jpeg|gif|webp|bmp)$/i.test(f.type))continue;const key=f.name.toLowerCase();if(images.has(key))URL.revokeObjectURL(images.get(key));const url=URL.createObjectURL(f);images.set(key,url);const probe=new Image();probe.onload=()=>{if(images.get(key)===url)schedule()};probe.src=url;n++}$('imageInfo').textContent=images.size+' Bilddatei(en) geladen; Zuordnung über den Dateinamen.';layout();notify(n+' Bilddatei(en) hinzugefügt.')}
 
 async function imagesToDocument(files){
+  if(documentImportBusy)return;
   const status=$('imageImportStatus');
   const picked=Array.from(files||[]).filter(f=>/^image\/(png|jpeg|webp|gif|bmp)$/i.test(f.type)||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name));
   if(!picked.length){status.textContent='Bitte PNG, JPG, WEBP, GIF oder BMP auswählen.';return;}
@@ -3660,24 +3839,20 @@ async function imagesToDocument(files){
   if(window.matchMedia('(max-width:880px)').matches)mobileView('preview');
 }
 async function imageToMarkdownOCR(file){
-  if(!file)return;
+  if(!file||documentImportBusy)return;
   if(editor.value!==demo&&!window.confirm('Aktuelles Markdown durch den erkannten Bildtext ersetzen?'))return;
-  const status=$('imageImportStatus'),a=$('imageAsPdfButton'),b=$('imageOcrButton');
-  a.disabled=b.disabled=true;
+  const status=$('imageImportStatus'),previous=editor.value;
+  setDocumentImportBusy(true);
   try{
     const result=await window.MOwlBrowserOCR.convertImage(file,{headings:$('pdfDetectHeadings').checked},message=>{status.textContent=message});
-    editor.value=result.markdown;
-    filename=file.name.replace(/\.[^.]+$/i,'.md');
-    $('fileNameTag').textContent=filename;
-    settings.titleInput='';$('titleInput').value='';
-    layout();
+    loadDocument(result.markdown,file.name.replace(/\.[^.]+$/i,'.md'),previous);
     status.textContent='✓ '+result.characters.toLocaleString('de-DE')+' Zeichen erkannt. Text bitte prüfen.';
     notify('Bildtext als Markdown übernommen.');
     if(window.matchMedia('(max-width:880px)').matches)mobileView('editor');
   }catch(e){
     status.textContent='Bild-OCR fehlgeschlagen: '+(e?.message||e);
     notify('Bild-OCR fehlgeschlagen.');
-  }finally{a.disabled=b.disabled=false}
+  }finally{setDocumentImportBusy(false)}
 }
 function insertSelection(before,after='',placeholder='Text'){const start=editor.selectionStart,end=editor.selectionEnd,text=editor.value;const chosen=text.slice(start,end)||placeholder;editor.value=text.slice(0,start)+before+chosen+after+text.slice(end);editor.focus();editor.setSelectionRange(start+before.length,start+before.length+chosen.length);schedule()}
 function insertAtCursor(text){const pos=editor.selectionStart;editor.setRangeText(text,pos,editor.selectionEnd,'end');editor.focus();schedule()}
@@ -3815,13 +3990,13 @@ function importSettings(file){if(!file)return;file.text().then(s=>{const raw=JSO
 function mobileView(view){$('sidebar').classList.toggle('show',view==='settings');workflow.classList.toggle('view-editor',view==='editor');workflow.classList.toggle('view-preview',view==='preview');for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('active',b.dataset.view===view);if(view==='preview')setTimeout(updateScale,50)}
 function listen(){for(const id of CONFIG_IDS){$(id).addEventListener(CHECKS.has(id)?'change':'input',()=>{updateToggles();schedule()});if(!CHECKS.has(id))$(id).addEventListener('change',schedule)}$('marginPreset').addEventListener('change',()=>{const preset=$('marginPreset').value;const mm={narrow:12,normal:20,wide:30}[preset];if(mm){$('marginH').value=mm;$('marginV').value=mm;updateToggles();schedule()}});for(const id of ['marginH','marginV'])$(id).addEventListener('input',()=>{$('marginPreset').value='custom'});editor.addEventListener('input',schedule);editor.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');schedule()}});
  $('ocrCheckButton').onclick=checkOcrBridge;
- $('openPdfTop').onclick=()=>$('pdfFile').click();$('openPdfSide').onclick=()=>$('pdfFile').click();$('pdfFile').onchange=e=>{importPDF(e.target.files[0]);e.target.value=''};
+ $('openPdfTop').onclick=()=>$('pdfFile').click();$('openPdfSide').onclick=()=>$('pdfFile').click();$('pdfFile').onchange=e=>{importPDF(Array.from(e.target.files));e.target.value=''};
 
  $('imageAsPdfButton').onclick=()=>$('imagePdfFile').click();
  $('imagePdfFile').onchange=e=>{imagesToDocument(e.target.files);e.target.value=''};
  $('imageOcrButton').onclick=()=>$('imageOcrFile').click();
  $('imageOcrFile').onchange=e=>{imageToMarkdownOCR(e.target.files[0]);e.target.value=''};
- $('openMdTop').onclick=()=>$('mdFile').click();$('mdFile').onchange=e=>{openMarkdown(e.target.files[0]);e.target.value=''};$('saveMdTop').onclick=saveMarkdown;$('saveMdEditor').onclick=saveMarkdown;$('printTop').onclick=printing;
+ $('openMdTop').onclick=()=>$('mdFile').click();$('mdFile').onchange=e=>{openMarkdown(Array.from(e.target.files));e.target.value=''};$('saveMdTop').onclick=saveMarkdown;$('saveMdEditor').onclick=saveMarkdown;$('printTop').onclick=printing;
  $('addImages').onclick=()=>$('imageFiles').click();$('imageFiles').onchange=e=>{addImages(e.target.files);e.target.value=''};
  $('exportSettings').onclick=()=>{setSettingsFromInputs();makeFile('md-pdf-einstellungen.json',JSON.stringify(settings,null,2),'application/json')};$('importSettings').onclick=()=>$('settingsFile').click();$('settingsFile').onchange=e=>{importSettings(e.target.files[0]);e.target.value=''};
  $('toolWebLink').onclick=()=>openSelectionLink('web');$('toolFileLink').onclick=()=>openSelectionLink('file');$('toolAnchorLink').onclick=()=>openSelectionLink('chapter');
@@ -3831,7 +4006,25 @@ function listen(){for(const id of CONFIG_IDS){$(id).addEventListener(CHECKS.has(
  $('zoomIn').onclick=()=>{const sz=getPaper();zoomOverride=Math.min(1.8,(zoomOverride??Math.min(1,(canvas.clientWidth-40)/px(sz.w)))+.1);updateScale()};$('zoomOut').onclick=()=>{const sz=getPaper();zoomOverride=Math.max(.2,(zoomOverride??Math.min(1,(canvas.clientWidth-40)/px(sz.w)))-.1);updateScale()};$('zoomFit').onclick=()=>{zoomOverride=null;updateScale()};
  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>mobileView(b.dataset.view);
  window.addEventListener('resize',()=>updateScale());document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveMarkdown()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printing()}});
- document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();const files=[...e.dataTransfer.files],md=files.find(f=>/\.(md|markdown|txt)$/i.test(f.name)),pdf=files.find(f=>/\.pdf$/i.test(f.name));if(pdf)importPDF(pdf);else if(md)openMarkdown(md);const imgs=files.filter(f=>f.type.startsWith('image/'));if(imgs.length){if(pdf||md)addImages(imgs);else imagesToDocument(imgs)}});
+ document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
+ document.addEventListener('drop',async e=>{
+  if(!e.dataTransfer?.files?.length)return;
+  e.preventDefault();
+  if(documentImportBusy)return;
+  const files=Array.from(e.dataTransfer.files);
+  const pdfs=files.filter(isPdf),markdown=files.filter(file=>!isPdf(file)&&isMarkdown(file));
+  if(pdfs.length&&markdown.length){
+   notify('Bitte PDF- und Markdown-Dateien in getrennten Stapeln öffnen.');
+   return;
+  }
+  const images=files.filter(file=>file.type.startsWith('image/'));
+  if(!pdfs.length&&!markdown.length){
+   if(images.length)imagesToDocument(images);
+   return;
+  }
+  const imported=pdfs.length?await importPDF(pdfs):await openMarkdown(markdown);
+  if(imported&&images.length)addImages(images);
+ });
 }
 loadLocal();setInputsFromSettings();editor.value=demo;listen();layout();checkOcrBridge();
 })();

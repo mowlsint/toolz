@@ -34,8 +34,8 @@
     msg('Lade PDF- und OCR-Bibliotheken …');
     await Promise.all([load(PDFJS,()=>!!window.pdfjsLib),load(TESS,()=>!!window.Tesseract?.createWorker)]);
     window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFWORKER;
-    const dpi=Number(document.getElementById('ocrDpi')?.value||220);
-    const lang=document.getElementById('ocrLanguage')?.value||'deu+eng';
+    const dpi=opts.dpi||220;
+    const lang=opts.language||'deu+eng';
     let pdf=null,worker=null;
     try{
       pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
@@ -69,8 +69,10 @@
       }
       const mark=chunks.map((s,i)=>i&&opts.pagebreaks?'<!-- pagebreak -->\n\n'+s:s).join('\n\n')+
         (urls.size?'\n\n## Weblinks aus dem PDF\n\n'+[...urls].map(u=>'- [Webadresse]('+u+')').join('\n'):'');
-      if(mark.trim().length<12)throw Error('Die OCR hat keinen auswertbaren Text gefunden. Scanqualität und Sprache prüfen.');
-      return{markdown:mark,pages:pdf.numPages,characters:mark.length,headings:countHeadings,tables:0,links:urls.size,method:'ocr',warning:'OCR-Texte, Tabellen und Zahlen bitte nachprüfen.'};
+      if(!chunks.some(Boolean)&&!urls.size)throw Error('Die OCR hat keinen auswertbaren Text gefunden. Scanqualität und Sprache prüfen.');
+      const blankPages=chunks.flatMap((text,index)=>text?[]:[index+1]);
+      return{markdown:mark,pages:pdf.numPages,characters:mark.length,headings:countHeadings,tables:0,links:urls.size,method:'ocr',
+        warning:['OCR-Texte, Tabellen und Zahlen bitte nachprüfen.',missingTextWarning(blankPages)].filter(Boolean).join(' ')};
     }finally{
       if(worker)try{await worker.terminate()}catch{}
       if(pdf)try{await pdf.destroy()}catch{}
@@ -212,6 +214,9 @@
       links.map(url=>'- [Webadresse]('+url.replace(/\)/g,'%29')+')').join('\n');
     return markdown;
   }
+  function missingTextWarning(pages){
+    return pages.length?'Kein zuverlässiger Text auf Seite(n) '+pages.join(', ')+'.':'';
+  }
   async function extractPDF(file,opts={},status){
     const msg=typeof status==='function'?status:s=>{if(status)status.textContent=s};
     msg('Lade Unicode-PDF-Texterkennung …');
@@ -248,7 +253,7 @@
       const links=[...urls],markdown=compilePageMarkdown(parts,opts,links);
       return {markdown,pages:pdf.numPages,characters:chars,headings,tables,links:links.length,
         scanPages:scans,pageMarkdown:parts,urlList:links,method:'text',
-        warning:scans.length?'Kein zuverlässiger PDF-Text auf Seite(n) '+scans.join(', ')+'.':'Tabellen und Spalten bitte überprüfen.'};
+        warning:missingTextWarning(scans)};
     }finally{
       if(pdf)try{await pdf.destroy()}catch{}
     }
@@ -260,11 +265,11 @@
     await Promise.all([load(PDFJS,()=>!!window.pdfjsLib),load(TESS,()=>!!window.Tesseract?.createWorker)]);
     window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFWORKER;
     let pdf=null,worker=null;
-    const parts=[...base.pageMarkdown];
+    const parts=[...base.pageMarkdown],blankPages=[];
     try{
       pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-      worker=await window.Tesseract.createWorker(document.getElementById('ocrLanguage')?.value||'deu+eng',1);
-      const dpi=Number(document.getElementById('ocrDpi')?.value||220);
+      worker=await window.Tesseract.createWorker(opts.language||'deu+eng',1);
+      const dpi=opts.dpi||220;
       for(let i=0;i<selected.length;i++){
         const pageNo=selected[i];
         msg('OCR nur für Seite '+pageNo+' ('+(i+1)+' / '+selected.length+')');
@@ -277,13 +282,15 @@
         ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
         await page.render({canvasContext:ctx,viewport:v}).promise;
         const result=await worker.recognize(canvas);
-        parts[pageNo-1]=toMd(result.data.text||'',!!opts.headings);
+        const recognized=toMd(result.data.text||'',!!opts.headings);
+        if(recognized)parts[pageNo-1]=recognized;
+        else if(!parts[pageNo-1])blankPages.push(pageNo);
         canvas.width=0;canvas.height=0;page.cleanup();
       }
       const markdown=compilePageMarkdown(parts,opts,base.urlList||[]);
       return {...base,markdown,pageMarkdown:parts,characters:markdown.length,
-        scanPages:[],method:'mixed',
-        warning:'OCR nur für '+selected.length+' Seite(n). Bitte erkannte Zahlen und Tabellen prüfen.'};
+        scanPages:blankPages,method:'mixed',
+        warning:['OCR für '+selected.length+' Seite(n). Bitte erkannte Zahlen und Tabellen prüfen.',missingTextWarning(blankPages)].filter(Boolean).join(' ')};
     }finally{
       if(worker)try{await worker.terminate()}catch{}
       if(pdf)try{await pdf.destroy()}catch{}
