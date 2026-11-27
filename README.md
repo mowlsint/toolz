@@ -9,6 +9,7 @@ Ein Portal für eigenständige Webwerkzeuge im MOwlSINT-Design (Elfenbein, Dark 
 - **Geo Converter:** https://mowlsint.github.io/toolz/geo-converter/ – KML, CSV und GeoJSON in alle sechs Richtungen umwandeln; mit Spaltenzuordnung, Tabellen- und schematischer Geometrievorschau sowie Offline-Download.
 - **White Lightning:** https://mowlsint.github.io/toolz/white-lightning/ – Lokale Rohdatendestillerie für Outlook-MSG, EML, PDF und Text. Textdestillat und strukturierter JSON-Export mit getrennten Ereignis-, Melde- und Publikationsdaten; ohne KI und ohne Lagebild-Erstellung.
 - **Moonshine:** https://mowlsint.github.io/toolz/moonshine/ – Lokale deutschsprachige Lagebildredaktion (v4.4 Testfassung) mit White-Lightning-JSON/MD, Moonshine-v4.3-Klartext, Datumsprüfung, Fachrubriken, PDF/MD/TXT und Arbeitsstand. [Gemeinsame Anleitung](moonshine/ANLEITUNG.md).
+- **CrossBear / KreuzPeilo:** https://mowlsint.github.io/toolz/crossbearing/ – Drohnensichtungen für die Polizei erfassen, kreuzpeilen und dokumentieren. [Deutschsprachige Funktionsübersicht](crossbearing/FUNKTIONSUEBERSICHT.md).
 - **QSL Card Studio:** https://mowlsint.github.io/toolz/qsl-studio/ – Geprüfte Empfangsberichte in die ausfüllbare MOwlSINT-Retro-QSL-PDF eintragen, Vorschau und PDF-Download.
 
 ## GitHub Pages einschalten
@@ -26,6 +27,7 @@ Danach erscheint die Website unter https://mowlsint.github.io/toolz/.
 - md-pdf/index.html: eigenständiger Markdown-/PDF-Konverter.
 - md-pdf/browser-ocr.js: OCR im Browser für eingescannte PDFs.
 - geo-converter/index.html: eigenständiger KML-/CSV-/GeoJSON-Konverter ohne externe Abhängigkeiten.
+- crossbearing/index.html: eigenständige zweisprachige HTML-Anwendung für Drohnenbeobachtung und Kreuzpeilung.
 - qsl-studio/index.html: browserbasierter QSL-PDF-Editor mit manueller Freigabe, Vorlagenspeicherung in IndexedDB und Download.
 
 Weitere Tools können später unter eigenen Verzeichnissen ergänzt und von der Startseite aus verlinkt werden.
@@ -42,6 +44,14 @@ Externe Komponenten:
 - [Marked](https://marked.js.org/) (MIT, im HTML gebündelt)
 - [PDF.js](https://mozilla.github.io/pdf.js/) (3.11.174, bei OCR nachgeladen)
 - [Tesseract.js](https://github.com/naptha/tesseract.js) (5.1.1, bei OCR nachgeladen)
+
+## CrossBear / KreuzPeilo
+
+**Version 1.1.0.** Beobachtungsposten und Peilungen in die Karte übernehmen, Schnittpunkt und Unsicherheit anzeigen und den Vorgang als JSON, CSV, GeoJSON oder über den Druckdialog als PDF sichern. Die Werkzeugdialoge enthalten kurze Drohnenbeispiele auf Deutsch und Englisch. Für die Daumenmethode stehen fünf Rechenbeispiele und eine schematische Zeichnung in der aufklappbaren Hilfe.
+
+**Offline:** Über „Export → Eigenständige HTML herunterladen“ die HTML-Datei herunterladen. Die Ausschnitte in den Niederlanden, Nordrhein-Westfalen, Hessen und Sachsen-Anhalt ergänzen die Karte bis etwa 20 km jenseits der niedersächsischen Grenze. Die eingebettete Straßensuche deckt Niedersachsen, Bremen und Hamburg ab. Die Funktionsübersicht beschreibt die enthaltenen Daten und alle optionalen externen Verbindungen.
+
+**Datenpflege:** `crossbearing/build_street_index.py` erzeugt den eingebetteten Straßenindex. `crossbearing/build_border_map.py` ersetzt den separat eingebetteten Grenzausschnitt aus Geofabrik-PBF-Dateien für Groningen, Drenthe, Overijssel, Münster, Detmold, Hessen und Sachsen-Anhalt. Das Skript verwendet Python mit `osmium` und `shapely`, die Geofabrik-Datei `netherlands.poly` und die [Bundeslandgrenzen im GeoJSON-Format](https://github.com/isellsoap/deutschlandGeoJSON/tree/main/2_bundeslaender) (`3_mittel.geo.json`).
 
 ## Geo Converter
 
