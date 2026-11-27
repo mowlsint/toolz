@@ -1,6 +1,6 @@
 # CrossBear / KreuzPeilo · Funktionsübersicht für die Polizei
 
-**Version 1.1.0 · 27. November 2026**
+**Version 1.2.0 · 27. November 2026**
 
 CrossBear unterstützt die Aufnahme, Auswertung und Dokumentation visueller Drohnensichtungen. Zwei oder mehr Beobachtende erfassen ihren jeweiligen Standort, eine rechtweisende Peilung und die Zeit. Die Anwendung stellt die Beobachtungen auf einer Karte dar und schätzt aus den Peilrichtungen eine horizontale Position. Sie lässt sich beispielsweise bei Streifenmeldungen, bei Veranstaltungen oder an einer Landesgrenze einsetzen. Die Rechner funktionieren mit der heruntergeladenen HTML-Datei offline.
 
@@ -11,9 +11,11 @@ CrossBear unterstützt die Aufnahme, Auswertung und Dokumentation visueller Droh
 3. Bei einer horizontalen Entfernung von 200 m und einem gemessenen Winkel von 10° ergibt der Höhenwinkelrechner rund 35 m über Augenhöhe. Die Daumenmethode kann die sichtbare Breite mit manueller Entfernung oder einer Entfernung aus der Kreuzpeilung schätzen.
 4. Die Streifen speichern die Beobachtungen und die Analyse für den Vorgang. Falls eine Aufzeichnung aus einem bauartgeeigneten Remote-ID-Empfänger vorliegt, lässt sich ihre Spur als eigene Datenquelle lokal abgleichen.
 
+Ordne Beobachtungen zum selben Ereignis derselben Peilrunde zu. Pro Beobachter-ID kannst du Peilung 2 und 3 ergänzen. Der Standort wird aus der vorherigen Peilung übernommen und kann für jede Peilung separat geändert werden. „Jetzt“ übernimmt den aktuellen Zeitpunkt in der gewählten Zeitbasis. Die optionalen Objekthöhen über Grund (AGL) und über mittlerem Meeresspiegel (AMSL) werden dokumentiert.
+
 ## Funktionen und Stand
 
-| Funktion | Stand in 1.1.0 | Bedienung und Grenzen |
+| Funktion | Stand in 1.2.0 | Bedienung und Grenzen |
 | --- | --- | --- |
 | Kreuzpeilung | Implementiert | Zwei bis 30 Beobachtungen mit rechtweisenden Peilungen. Standortwahl per Klick, Koordinate, eingebetteter Suche oder Geräteposition. Eine Karte mit verschiebbaren Griffen stellt die Peilungen dar. Die Analyse gewichtet die Strahlen anhand der Eingabeunsicherheit. |
 | Peilunsicherheit und Schnittbereich | Implementiert | Unsicherheitswinkel pro Beobachtung mit Vorschlägen ±2°, ±5° und ±10°. Fehlende Winkel gehen mit ±3° in die Rechnung ein. Der gemeinsame Bereich nutzt die Winkel bei festen Standorten. Ein offener, leerer oder flächenloser Schnitt wird gemeldet. Die Empfindlichkeitsellipse berücksichtigt zusätzlich die Standorttoleranz. |

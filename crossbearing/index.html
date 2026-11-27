@@ -681,7 +681,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	}
 </style>
 <style>
-:root{font:14px/1.44 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182c3d;background:#112435;--navy:#112435;--accent:#00695d;--border:#d5dfdf;--muted:#536875;--panel:#f5f8f7;--side:355px}
+:root{font:14px/1.44 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182c3d;background:#112435;--navy:#112435;--accent:#00695d;--border:#d5dfdf;--muted:#536875;--panel:#f5f8f7;--side:clamp(370px, 40vw, 530px)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -734,7 +734,15 @@ textarea{min-height:52px;resize:vertical}
 .fieldrow>*{flex:1;min-width:0}
 .positions>label{flex:1;min-width:0}
 .positions>button{font-size:12px;min-height:32px;padding:5px 7px}
-.observer .fieldrow{margin-top:6px}
+.observer .fieldrow{margin-top:6px;flex-wrap:wrap}
+.observer .bearing-field{flex:1 1 120px}
+.observer .observation-time{flex:2 1 175px}
+.observation-time{display:flex;align-items:end;gap:5px}
+.observation-time>label{flex:1;min-width:0}
+.observation-time>button{margin-bottom:1px}
+.observation-round{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.observer-followup{margin-top:7px}
+.observer-round-label{margin:5px 0}
 details{margin-top:6px}
 summary{color:#23675f;cursor:pointer;font-size:12px;font-weight:650}
 details .tool-actions{margin:6px 0}
@@ -911,6 +919,10 @@ dialog::backdrop{background:#122b3970}
         <small id="localTimeZone" class="hint"></small>
       </div>
       <details id="crossbearingExample"><summary>Drone example</summary><p class="hint">Two patrols see a drone hovering near a sports ground. Each records its own location, true bearing and time. Close timestamps and a wide crossing angle help narrow the possible area.</p></details>
+      <div class="observation-round"><label for="observationRound"><span>Active bearing round</span></label>
+        <select id="observationRound"><option value="1">Bearing 1</option><option value="2">Bearing 2</option><option value="3">Bearing 3</option></select>
+      </div>
+      <p class="hint">Use the same round for observations of the same event. Map and analysis show the active round.</p>
       <div id="observers"></div>
       <div class="tool-actions"><button id="addObserver" type="button">＋ Observer</button><button id="demo" type="button">Load example</button></div>
     </section>
@@ -944,7 +956,7 @@ dialog::backdrop{background:#122b3970}
   </div>
 </main>
 <footer>
-  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.1.0</span>
+  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.2.0</span>
   <select id="format" aria-label="Coordinate display format"><option>DD</option><option>DDM</option><option>DMS</option><option>UTM</option><option>MGRS</option><option value="GK">Gauß–Krüger</option><option>Maidenhead</option><option>Plus Code</option></select>
   <button id="import" type="button">Import</button>
   <button id="export" type="button">Export</button>
@@ -2238,7 +2250,6 @@ const german = {
   "A stable intersection could not be calculated.": "Ein stabiler Schnittpunkt konnte nicht berechnet werden.",
   "No analysis recorded.": "Es liegt noch keine Auswertung vor.",
   "Rows must be objects or CSV records.": "Die Zeilen müssen Objekte oder CSV-Datensätze enthalten.",
-  "Import 1 to 30 observation records per file.": "Importiere 1 bis 30 Beobachtungen pro Datei.",
   "Missing observation columns. Use the CrossBear export format, or import positions via the address or map option.": "Beobachtungsspalten fehlen. Nutze das KreuzPeilo-Exportformat oder den Adress- bzw. Kartenimport.",
   "No address rows with a name and a valid WGS84 position were found.": "Keine Adresszeilen mit Namen und gültiger WGS84-Position gefunden.",
   "Choose a WGS84 GeoJSON file.": "Wähle eine GeoJSON-Datei in WGS84.",
@@ -2246,6 +2257,17 @@ const german = {
   "The GeoJSON file contains no displayable geometry.": "Die GeoJSON-Datei enthält keine darstellbare Geometrie.",
   "Save the current observations and the latest analysis, including warnings.": "Speichere Beobachtungen, letzte Auswertung und Hinweise.",
   "Print / PDF": "Drucken / PDF",
+  "Active bearing round": "Aktive Peilrunde",
+  "Bearing 1": "Peilung 1",
+  "Bearing 2": "Peilung 2",
+  "Bearing 3": "Peilung 3",
+  "Add bearing {0}": "Peilung {0} hinzufügen",
+  "Remove bearing {0}": "Peilung {0} entfernen",
+  "Use the same round for observations of the same event. Map and analysis show the active round.": "Verwende dieselbe Peilrunde für Beobachtungen zum selben Ereignis. Karte und Auswertung zeigen die aktive Peilrunde.",
+  "Now": "Jetzt",
+  "Object height above ground (m AGL)": "Objekthöhe über Grund (m AGL)",
+  "Object altitude above mean sea level (m AMSL)": "Objekthöhe über mittlerem Meeresspiegel (m AMSL)",
+  "Import 1 to 90 observation records per file.": "Importiere 1 bis 90 Beobachtungen pro Datei.",
   "Download standalone HTML": "Eigenständige HTML-Datei herunterladen",
   "This local HTML file is already the standalone copy.": "Diese lokale HTML-Datei ist bereits die eigenständige Kopie.",
   "Offline vector data": "Offline-Vektordaten",
@@ -92381,7 +92403,9 @@ const measurementSets = [
     ["distanceEstimate","Estimated range to observed object (m)",0,1000000],
     ["elevationUncertainty","Elevation uncertainty (±°)",0,89.99],
     ["eyeHeight","Eye height above ground (m)",0,50000],
-    ["observerElevation","Observer ground elevation AMSL (m)",-500,9000]
+    ["observerElevation","Observer ground elevation AMSL (m)",-500,9000],
+    ["objectHeightAGL","Object height above ground (m AGL)",0,100000],
+    ["objectAltitudeAMSL","Object altitude above mean sea level (m AMSL)",-500,100000]
   ]],
   ["Reference object and range", [
     ["referenceObject","Reference object"],
@@ -92391,8 +92415,26 @@ const measurementSets = [
   ]]
 ];
 const extras = [...measurementSets.flatMap(([,fields]) => fields), ["notes","Notes"]];
-const rawKeys = ["id","positionInput","positionFormat","bearing","time","timeInput","timeInputBasis","timeZone",...extras.map(f => f[0])];
+const rawKeys = ["id","observerGroup","bearingRound","positionInput","positionFormat","bearing","time","timeInput","timeInputBasis","timeZone",...extras.map(f => f[0])];
 let observers = [];
+let activeRound = 1;
+const roundOf = o => Number(o.bearingRound) || 1;
+const activeObservations = () => observers.filter(o => roundOf(o) === activeRound);
+const relatedObservations = o => observers.filter(v => v === o || (o.observerGroup && v.observerGroup === o.observerGroup));
+
+function setObservationRound(round) {
+  cancelPick(true);
+  activeRound = round;
+  analysisEngaged = false;
+  $("observationRound").value = String(round);
+  invalidateResults();
+  lastAnalysisErrors = [];
+  analysisDisplay = "Requires two complete observations.";
+  renderResults();
+  renderObservers();
+}
+
+$("observationRound").onchange = event => setObservationRound(Number(event.target.value));
 let nextObserver = 1;
 let analysisResult = null;
 let analysisTime = null;
@@ -92465,6 +92507,7 @@ function newObserver(raw = {}) {
     id:t("Observer") + " " + index, detailsOpen:false, position:null, referencePosition:null
   };
   for (const k of rawKeys) if (typeof raw[k] === "string" || typeof raw[k] === "number") result[k] = String(raw[k]).slice(0, k === "notes" ? 12000 : 500);
+  if (!["2","3"].includes(result.bearingRound)) result.bearingRound = "1";
   if (!coordinateFormats.includes(result.positionFormat)) result.positionFormat = "Auto";
   if (validPoint(raw.position)) {
     result.position = point(raw.position.lat, raw.position.lon, number(raw.position.accuracy) && raw.position.accuracy >= 0 ? raw.position.accuracy : null);
@@ -92554,8 +92597,11 @@ splitter.addEventListener("keydown", e => {
 new ResizeObserver(() => map.invalidateSize({pan:false})).observe($("maparea"));
 
 function renderObservers(focusKey) {
-  $("addObserver").disabled = observers.length >= 30;
-  $("observers").replaceChildren(...observers.map(observerCard));
+  const primary = observers.filter(o => roundOf(o) === 1);
+  $("addObserver").disabled = primary.length >= 30 || observers.length >= 90;
+  const ordered = [...new Set(primary.flatMap(o => relatedObservations(o).sort((a,b) => roundOf(a) - roundOf(b))))];
+  const included = new Set(ordered);
+  $("observers").replaceChildren(...[...ordered,...observers.filter(o => !included.has(o))].map(observerCard));
   if (focusKey) $("position-" + focusKey)?.focus();
   syncMap();
 }
@@ -92715,18 +92761,28 @@ function observerCard(o) {
   const box = node("article", null, "observer");
   box.style.setProperty("--observer", o.color);
   const top = node("div", null, "observer-head");
-  const id = inputField("text", o.id, {maxLength:80, placeholder:"Observer ID"});
-  id.oninput = () => {o.id = id.value; invalidateResults(); syncMap();};
+  const id = inputField("text", o.id, {id:"observer-id-" + o.key, maxLength:80, placeholder:"Observer ID"});
+  id.oninput = () => {
+    for (const observation of relatedObservations(o)) {
+      observation.id = id.value;
+      const field = $("observer-id-" + observation.key);
+      if (field && field !== id) field.value = id.value;
+    }
+    invalidateResults();
+    syncMap();
+  };
   const remove = button("×", () => {
-    if (observers.length <= 2) return;
-    observers = observers.filter(v => v.key !== o.key);
-    if (choosing?.key === o.key) cancelPick();
+    if (remove.disabled) return;
+    const removed = roundOf(o) === 1 ? relatedObservations(o) : [o];
+    observers = observers.filter(v => !removed.includes(v));
+    if (removed.some(v => choosing?.key === v.key)) cancelPick();
     invalidateResults();
     renderObservers();
-  }, msg("Remove {0}", o.id));
-  remove.disabled = observers.length <= 2;
+  }, roundOf(o) === 1 ? msg("Remove {0}", o.id) : msg("Remove bearing {0}", roundOf(o)));
+  remove.disabled = roundOf(o) === 1 && observers.filter(v => roundOf(v) === 1).length <= 2;
   top.append(labelField("Observer ID", id), remove);
   const pos = inputField("text", o.positionInput, {id:"position-" + o.key, placeholder:"Coordinates, place or street", spellcheck:false, maxLength:350, autocomplete:"off"});
+  const roundLabel = node("p", "Bearing " + roundOf(o), "hint observer-round-label");
   const count = node("div", positionLabel(o), "hint");
   count.id = "lookup-" + o.key;
   const resolve = () => {
@@ -92757,14 +92813,14 @@ function observerCard(o) {
   timeMessage.id = "time-message-" + o.key;
   timeMessage.setAttribute("aria-live", "polite");
   time.setAttribute("aria-describedby", timeMessage.id);
-  time.oninput = () => {
+  const updateTime = instant => {
     o.time = "";
     o.timeDraft = null;
     o.timeInput = time.value;
     o.timeInputBasis = time.value ? basis : "";
     o.timeZone = time.value ? (basis === "utc" ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone || "") : "";
     if (time.value) {
-      try {o.time = observationTimeUTC(time.value, basis);}
+      try {o.time = instant ? instant.toISOString().slice(0, 19) : observationTimeUTC(time.value, basis);}
       catch (error) {o.timeDraft = {basis, value:time.value, error:error.message};}
     }
     timeMessage.textContent = o.timeDraft ? t(o.timeDraft.error) : "";
@@ -92772,10 +92828,17 @@ function observerCard(o) {
     invalidateResults();
     scheduleAirTracks();
   };
+  time.oninput = () => updateTime();
   if (o.timeDraft?.basis === basis) time.setAttribute("aria-invalid", "true");
   const timeLabel = labelField(basis === "local" ? "Date and time (local)" : "Date and time (UTC)", time);
   timeLabel.append(timeMessage);
-  fields.append(bearingBox, timeLabel);
+  const timeBox = node("div", null, "observation-time");
+  timeBox.append(timeLabel, button("Now", () => {
+    const instant = new Date();
+    time.value = basis === "local" ? localDateText(instant) : instant.toISOString().slice(0, 19);
+    updateTime(instant);
+  }));
+  fields.append(bearingBox, timeBox);
   const ranges = node("div", null, "observer-ranges");
   ranges.id = "ranges-" + o.key;
   const details = node("details");
@@ -92836,7 +92899,28 @@ function observerCard(o) {
     details.append(group);
   }
   details.append(measurementInput(o, "notes", "Notes"));
-  box.append(top, positionRow, count, fields, ranges, details);
+  box.append(top, roundLabel, positionRow, count, fields, ranges, details);
+  if (roundOf(o) === 1 && observers.length < 90) {
+    const rounds = new Set(relatedObservations(o).map(roundOf));
+    const followups = node("div", null, "tool-actions observer-followup");
+    for (const round of [2,3]) {
+      if (rounds.has(round)) continue;
+      followups.append(button(msg("Add bearing {0}", round), () => {
+        o.observerGroup ||= Array.from(crypto.getRandomValues(new Uint32Array(4)), v => v.toString(16).padStart(8,"0")).join("");
+        const preceding = relatedObservations(o).find(v => roundOf(v) === round - 1) || o;
+        const next = newObserver({
+          id:o.id, observerGroup:o.observerGroup, bearingRound:String(round),
+          position:preceding.position, positionInput:preceding.positionInput,
+          positionFormat:preceding.positionFormat, source:preceding.source,
+          positionUncertainty:preceding.positionUncertainty
+        });
+        observers.push(next);
+        setObservationRound(round);
+        $("position-" + next.key)?.focus();
+      }));
+    }
+    if (followups.childElementCount) box.append(followups);
+  }
   return box;
 }
 
@@ -92889,7 +92973,7 @@ function setReferencePosition(o, p, raw) {
 function observerRanges(o, position = o.position) {
   return {
     referenceRangeM:validPoint(position) && validPoint(o.referencePosition) ? distance(position, o.referencePosition) : null,
-    resultRangeM:validPoint(position) && analysisResult?.estimate ? distance(position, analysisResult.estimate) : null
+    resultRangeM:roundOf(o) === activeRound && validPoint(position) && analysisResult?.estimate ? distance(position, analysisResult.estimate) : null
   };
 }
 
@@ -92923,6 +93007,7 @@ function collectGPS(o) {
 }
 
 function startPick(o) {
+  if (roundOf(o) !== activeRound) setObservationRound(roundOf(o));
   startMapSelection(msg("Choose {0}’s position on the map", o.id),
     p => handleSelectPosition(o, {...p,accuracy:mapPointAccuracy(p)}, "Map point", decimal(p)), {key:o.key});
 }
@@ -92974,6 +93059,7 @@ addEventListener("keydown", e => {if (e.key === "Escape" && choosing) cancelPick
 
 function aimBearing(o) {
   if (!o.position) return;
+  if (roundOf(o) !== activeRound) setObservationRound(roundOf(o));
   const writeHeading = p => {
     if (distance(o.position, p) < 2) {
       mapNotice(t("Choose a point away from the observer."), true);
@@ -93050,7 +93136,7 @@ function syncBearingHandle(o, angle) {
 function syncReferences() {
   const unused = new Set(references.keys());
   refGroup.clearLayers();
-  for (const o of observers) {
+  for (const o of activeObservations()) {
     if (!validPoint(o.referencePosition)) continue;
     unused.delete(o.key);
     let marker = references.get(o.key);
@@ -93084,7 +93170,7 @@ function syncMap() {
   for (const [i, o] of observers.entries()) {
     const aim = $("aim-" + o.key);
     if (aim) aim.disabled = !validPoint(o.position);
-    if (!validPoint(o.position)) continue;
+    if (roundOf(o) !== activeRound || !validPoint(o.position)) continue;
     unused.delete(o.key);
     let marker = marks.get(o.key);
     if (!marker) {
@@ -93119,7 +93205,7 @@ function syncMap() {
 
 function syncRays() {
   rayGroup.clearLayers();
-  const rows = observers.filter(o => validPoint(o.position));
+  const rows = activeObservations().filter(o => validPoint(o.position));
   const unused = new Set(bearingHandles.keys());
   for (const o of rows) {
     const angle = textNumber(o.bearing);
@@ -93225,7 +93311,7 @@ function drawResult() {
 }
 
 function fitObservations() {
-  const points = observers.flatMap(o => [o.position, o.referencePosition].filter(validPoint).map(ll));
+  const points = activeObservations().flatMap(o => [o.position, o.referencePosition].filter(validPoint).map(ll));
   if (!points.length) {home(); return;}
   if (analysisResult?.estimate) points.push(ll(analysisResult.estimate));
   const reference = points[0][1];
@@ -93234,7 +93320,7 @@ function fitObservations() {
 
 function analyse({fit = true} = {}) {
   const errors = [], rows = [];
-  for (const [i, o] of observers.entries()) {
+  for (const [i, o] of activeObservations().entries()) {
     const blank = !o.position && !o.positionInput && !o.bearing && !o.time && extras.every(([key]) => !o[key]);
     if (blank) continue;
     try {rows.push(rowValidation(o));}
@@ -93248,7 +93334,7 @@ function analyse({fit = true} = {}) {
     analysisTime = null;
   } else {
     analysisEngaged = true;
-    analysisResult = crossbearing(rows);
+    analysisResult = {...crossbearing(rows), bearingRound:activeRound};
     analysisTime = new Date().toISOString();
   }
   drawResult();
@@ -93279,15 +93365,17 @@ $("fit").onclick = fitObservations;
 $("addObserver").onclick = () => {
   const o = newObserver();
   observers.push(o);
-  invalidateResults();
-  renderObservers(o.key);
+  setObservationRound(1);
+  $("position-" + o.key)?.focus();
 };
 
 function replaceObservers(data) {
   cancelPick();
   nextObserver = 1;
   observers = data.map(newObserver);
-  while (observers.length < 2) observers.push(newObserver());
+  while (observers.filter(o => roundOf(o) === 1).length < 2) observers.push(newObserver());
+  activeRound = 1;
+  $("observationRound").value = "1";
   analysisResult = null;
   analysisTime = null;
   analysisEngaged = false;
@@ -93356,18 +93444,18 @@ function exportReport(format) {
     for (const o of report.observations.filter(o => o.referencePosition)) {
       const {lat, lon} = o.referencePosition;
       features.push({type:"Feature",geometry:{type:"Point",coordinates:[lon,lat]},
-        properties:{role:"reference object",observerId:o.id,name:o.referenceObject,referenceRangeM:o.referenceRangeM}});
+        properties:{role:"reference object",observerId:o.id,bearingRound:o.bearingRound,name:o.referenceObject,referenceRangeM:o.referenceRangeM}});
     }
     if (report.analysis?.estimate) {
       const {lat, lon} = report.analysis.estimate;
-      features.push({type:"Feature", geometry:{type:"Point", coordinates:[lon,lat]}, properties:{role:"geometric estimate"}});
+      features.push({type:"Feature", geometry:{type:"Point", coordinates:[lon,lat]}, properties:{role:"geometric estimate",bearingRound:report.analysis.bearingRound}});
       const ring = ellipseRing(report.analysis);
       const sector = report.analysis.sectorRing;
       if (sector?.every(([x]) => Math.abs(x-lon) < 180)) {
-        features.push({type:"Feature",geometry:{type:"Polygon",coordinates:[sector]},properties:{role:"bearing sector overlap"}});
+        features.push({type:"Feature",geometry:{type:"Polygon",coordinates:[sector]},properties:{role:"bearing sector overlap",bearingRound:report.analysis.bearingRound}});
       }
       if (ring.every(([x]) => Math.abs(x-lon) < 180)) {
-        features.push({type:"Feature", geometry:{type:"Polygon", coordinates:[ring]}, properties:{role:"sensitivity ellipse"}});
+        features.push({type:"Feature", geometry:{type:"Polygon", coordinates:[ring]}, properties:{role:"sensitivity ellipse",bearingRound:report.analysis.bearingRound}});
       }
     }
     download(JSON.stringify({type:"FeatureCollection", ...metadata, features}, null, 2), "crossbearing-observations.geojson", "application/geo+json");
@@ -93378,7 +93466,7 @@ function showPrint() {
   const report = savedReport();
   const reports = report.observations.map(o => {
     const box = node("article");
-    box.append(node("h3", o.id || "Observer"));
+    box.append(node("h3", (o.id || t("Observer")) + " · " + t("Bearing " + roundOf(o))));
     const value = [
       t("Position supplied") + "  " + (o.positionInput || "—"),
       "WGS84              " + (o.position ? decimal(o.position) : "—"),
@@ -93397,7 +93485,7 @@ function showPrint() {
   });
   $("printout").replaceChildren(node("h1", "CrossBear · Observation report"),
     node("p", "v" + report.applicationVersion + " · " + msg("Exported {0}", report.exportedAt) + (report.analysedAt ? " · " + msg("Analysed {0}", report.analysedAt) : "")),
-    ...reports, node("h2","Geometric analysis"),
+    ...reports, node("h2",t("Geometric analysis") + (report.analysis ? " · " + t("Bearing " + report.analysis.bearingRound) : "")),
     node("p", report.analysis?.method || (report.analysis ? "A stable intersection could not be calculated." : "No analysis recorded.")),
     listItems(resultLines(report.analysis)), listItems(report.analysis?.warnings || []));
   if ($("dialog").open) $("dialog").close();
@@ -93449,7 +93537,7 @@ function importObservations(source) {
       if (p && number(acc) && acc >= 0) p.accuracy = acc;
       return {...f.properties, position:p};
     });
-  if (!list?.length || list.length > 30) throw Error("Import 1 to 30 observation records per file.");
+  if (!list?.length || list.length > 90) throw Error("Import 1 to 90 observation records per file.");
   if (list.some(row => !row || typeof row !== "object" || !row.position && !row.positionInput && !row.bearing && !row.time && row.bearing !== 0 && !row.id)) {
     throw Error("Missing observation columns. Use the CrossBear export format, or import positions via the address or map option.");
   }
@@ -93846,7 +93934,7 @@ function openThumbSize() {
   const free = make(null), min = make(null), max = make(null);
   const fitAtOpen = analysisResult;
   const fittedRanges = fitAtOpen?.estimate ? fitAtOpen.distances.flatMap(d => {
-    const observer = observers.find(o => o.id.trim() === d.id);
+    const observer = activeObservations().find(o => o.id.trim() === d.id);
     return observer ? [{...d,observer}] : [];
   }) : [];
   const rangeSource = selectOptions([["manual","Enter distance manually"],
@@ -94563,7 +94651,7 @@ async function importAirFiles(files, type) {
 }
 
 function validAirObservers() {
-  return observers.filter(o => validPoint(o.position) && asLocalUTC(String(o.time ?? "")));
+  return activeObservations().filter(o => validPoint(o.position) && asLocalUTC(String(o.time ?? "")));
 }
 
 function airContext() {
@@ -94815,7 +94903,7 @@ function saveAirSnapshot(context) {
     }
     if (track.closest) mark(ll(track.closest),color,4.5,track.name);
   }
-  for (const o of observers.filter(o=>o.position)) {
+  for (const o of activeObservations().filter(o=>o.position)) {
     const angle = airNumber(o.bearing);
     if (angle !== null && angle >= 0 && angle <= 360) {
       const reach = Math.max(10000,(context.radius * 1500));

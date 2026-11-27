@@ -47,7 +47,7 @@ Externe Komponenten:
 
 ## CrossBear / KreuzPeilo
 
-**Version 1.1.0.** Beobachtungsposten und Peilungen in die Karte übernehmen, Schnittpunkt und Unsicherheit anzeigen und den Vorgang als JSON, CSV, GeoJSON oder über den Druckdialog als PDF sichern. Die Werkzeugdialoge enthalten kurze Drohnenbeispiele auf Deutsch und Englisch. Für die Daumenmethode stehen fünf Rechenbeispiele und eine schematische Zeichnung in der aufklappbaren Hilfe.
+**Version 1.2.0.** Beobachtungsposten und Peilungen in die Karte übernehmen, Schnittpunkt und Unsicherheit anzeigen und den Vorgang als JSON, CSV, GeoJSON oder über den Druckdialog als PDF sichern. Pro Beobachter-ID sind drei zeitlich getrennte Peilungen mit eigenen Standorten möglich. Die ausgewählte Peilrunde steuert Karte und Auswertung. „Jetzt“ setzt die aktuelle Uhrzeit, und unter den optionalen Messungen lässt sich die Objekthöhe über Grund oder über dem mittleren Meeresspiegel erfassen. Die Werkzeugdialoge enthalten kurze Drohnenbeispiele auf Deutsch und Englisch. Für die Daumenmethode stehen fünf Rechenbeispiele und eine schematische Zeichnung in der aufklappbaren Hilfe.
 
 **Offline:** Über „Export → Eigenständige HTML herunterladen“ die HTML-Datei herunterladen. Die Ausschnitte in den Niederlanden, Nordrhein-Westfalen, Hessen und Sachsen-Anhalt ergänzen die Karte bis etwa 20 km jenseits der niedersächsischen Grenze. Die eingebettete Straßensuche deckt Niedersachsen, Bremen und Hamburg ab. Die Funktionsübersicht beschreibt die enthaltenen Daten und alle optionalen externen Verbindungen.
 
