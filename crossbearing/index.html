@@ -922,7 +922,7 @@ dialog::backdrop{background:#122b3970}
       <div class="observation-round"><label for="observationRound"><span>Active bearing round</span></label>
         <select id="observationRound"><option value="1">Bearing 1</option><option value="2">Bearing 2</option><option value="3">Bearing 3</option></select>
       </div>
-      <p class="hint">Use the same round for observations of the same event. Map and analysis show the active round.</p>
+      <p class="hint">Use the same round for observations of the same event. The map also shows earlier rounds with lighter lines.</p>
       <div id="observers"></div>
       <div class="tool-actions"><button id="addObserver" type="button">＋ Observer</button><button id="demo" type="button">Load example</button></div>
     </section>
@@ -956,7 +956,7 @@ dialog::backdrop{background:#122b3970}
   </div>
 </main>
 <footer>
-  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.2.0</span>
+  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.3.0</span>
   <select id="format" aria-label="Coordinate display format"><option>DD</option><option>DDM</option><option>DMS</option><option>UTM</option><option>MGRS</option><option value="GK">Gauß–Krüger</option><option>Maidenhead</option><option>Plus Code</option></select>
   <button id="import" type="button">Import</button>
   <button id="export" type="button">Export</button>
@@ -2257,13 +2257,23 @@ const german = {
   "The GeoJSON file contains no displayable geometry.": "Die GeoJSON-Datei enthält keine darstellbare Geometrie.",
   "Save the current observations and the latest analysis, including warnings.": "Speichere Beobachtungen, letzte Auswertung und Hinweise.",
   "Print / PDF": "Drucken / PDF",
+  "Save session": "Sitzung speichern",
+  "Include map image (PNG)": "Kartenbild (PNG) einbetten",
+  "The session file can be opened again via Import. The map image uses the offline basemap.": "Die Sitzungsdatei lässt sich über Import wieder öffnen. Das Kartenbild verwendet die Offline-Grundkarte.",
+  "Session opened.": "Sitzung geöffnet.",
+  "Saved map image": "Gespeichertes Kartenbild",
+  "Unsupported session file.": "Sitzungsdatei wird nicht unterstützt.",
+  "Estimated course over ground {0}° true · average speed {1} km/h ({2} kn)": "Geschätzter Kurs über Grund {0}° rechtweisend · Durchschnittsgeschwindigkeit {1} km/h ({2} kn)",
+  "No course can be determined from coincident estimates.": "Bei identischen Schätzpositionen lässt sich kein Kurs bestimmen.",
+  "Course and speed require separate, chronological observation times for each round.": "Kurs und Geschwindigkeit erfordern zeitlich getrennte Peilrunden in chronologischer Reihenfolge.",
+  "CrossBear · Bearing session": "KreuzPeilo · Peilsitzung",
   "Active bearing round": "Aktive Peilrunde",
   "Bearing 1": "Peilung 1",
   "Bearing 2": "Peilung 2",
   "Bearing 3": "Peilung 3",
   "Add bearing {0}": "Peilung {0} hinzufügen",
   "Remove bearing {0}": "Peilung {0} entfernen",
-  "Use the same round for observations of the same event. Map and analysis show the active round.": "Verwende dieselbe Peilrunde für Beobachtungen zum selben Ereignis. Karte und Auswertung zeigen die aktive Peilrunde.",
+  "Use the same round for observations of the same event. The map also shows earlier rounds with lighter lines.": "Verwende dieselbe Peilrunde für Beobachtungen zum selben Ereignis. Frühere Peilrunden erscheinen auf der Karte mit blasseren Linien.",
   "Now": "Jetzt",
   "Object height above ground (m AGL)": "Objekthöhe über Grund (m AGL)",
   "Object altitude above mean sea level (m AMSL)": "Objekthöhe über mittlerem Meeresspiegel (m AMSL)",
@@ -92425,12 +92435,9 @@ const relatedObservations = o => observers.filter(v => v === o || (o.observerGro
 function setObservationRound(round) {
   cancelPick(true);
   activeRound = round;
-  analysisEngaged = false;
   $("observationRound").value = String(round);
-  invalidateResults();
-  lastAnalysisErrors = [];
   analysisDisplay = "Requires two complete observations.";
-  renderResults();
+  analyse({fit:false, quiet:true});
   renderObservers();
 }
 
@@ -92456,6 +92463,9 @@ const preview = L.polyline([], {color:"#187469", weight:2.5, dashArray:"4 5", in
 let draggedBearing = null;
 const rayGroup = L.featureGroup().addTo(map);
 const resultGroup = L.featureGroup().addTo(map);
+const historyGroup = L.featureGroup().addTo(map);
+let previousFixes = [];
+let movement = null;
 const mobile = matchMedia("(max-width:720px)");
 
 function node(tag, content, classes) {
@@ -92521,6 +92531,10 @@ function newObserver(raw = {}) {
     catch {}
   }
   if (result.time) result.time = asLocalUTC(result.time);
+  if (!result.time && result.timeInput && ["local","utc"].includes(result.timeInputBasis)) {
+    try {observationTimeUTC(result.timeInput,result.timeInputBasis);}
+    catch (error) {result.timeDraft = {basis:result.timeInputBasis,value:result.timeInput,error:error.message};}
+  }
   return result;
 }
 
@@ -92598,7 +92612,7 @@ new ResizeObserver(() => map.invalidateSize({pan:false})).observe($("maparea"));
 
 function renderObservers(focusKey) {
   const primary = observers.filter(o => roundOf(o) === 1);
-  $("addObserver").disabled = primary.length >= 30 || observers.length >= 90;
+  $("addObserver").disabled = primary.length >= 30 || observers.length + (activeRound === 1 ? 1 : 2) > 90;
   const ordered = [...new Set(primary.flatMap(o => relatedObservations(o).sort((a,b) => roundOf(a) - roundOf(b))))];
   const included = new Set(ordered);
   $("observers").replaceChildren(...[...ordered,...observers.filter(o => !included.has(o))].map(observerCard));
@@ -93007,7 +93021,6 @@ function collectGPS(o) {
 }
 
 function startPick(o) {
-  if (roundOf(o) !== activeRound) setObservationRound(roundOf(o));
   startMapSelection(msg("Choose {0}’s position on the map", o.id),
     p => handleSelectPosition(o, {...p,accuracy:mapPointAccuracy(p)}, "Map point", decimal(p)), {key:o.key});
 }
@@ -93059,7 +93072,6 @@ addEventListener("keydown", e => {if (e.key === "Escape" && choosing) cancelPick
 
 function aimBearing(o) {
   if (!o.position) return;
-  if (roundOf(o) !== activeRound) setObservationRound(roundOf(o));
   const writeHeading = p => {
     if (distance(o.position, p) < 2) {
       mapNotice(t("Choose a point away from the observer."), true);
@@ -93230,9 +93242,12 @@ function syncRays() {
 map.on("zoomend moveend resize", syncRays);
 
 function invalidateResults() {
-  if (!analysisResult) return;
+  if (!analysisResult) {
+    if (activeRound > 1) drawResult();
+    return;
+  }
   analysisResult = null; analysisTime = null;
-  resultGroup.clearLayers();
+  drawResult();
   analysisDisplay = "Observations changed. Run the analysis again.";
   lastAnalysisErrors = [];
   renderResults();
@@ -93295,8 +93310,75 @@ function ellipseRing(result) {
   return coordinates;
 }
 
+function movementDetails() {
+  if (!movement) return "";
+  if (movement.warning) return t(movement.warning);
+  if (movement.course === null) return t("No course can be determined from coincident estimates.");
+  return msg("Estimated course over ground {0}° true · average speed {1} km/h ({2} kn)",
+    fmt(movement.course,1),fmt(movement.metresPerSecond * 3.6,1),fmt(movement.metresPerSecond * 3600 / 1852,1));
+}
+
+function roundFixes() {
+  return Array.from({length:activeRound - 1}, (_,i) => evaluateRound(i + 1).result).filter(fix => fix?.estimate);
+}
+
+function estimateMovement(fixes) {
+  if (fixes.length < 2) return null;
+  let length = 0;
+  for (let i = 1; i < fixes.length; i++) {
+    if (fixes[i - 1].lastTime >= fixes[i].firstTime) {
+      return {warning:"Course and speed require separate, chronological observation times for each round."};
+    }
+    length += distance(fixes[i - 1].estimate, fixes[i].estimate);
+  }
+  const first = fixes[0], last = fixes.at(-1);
+  return {
+    course:distance(first.estimate,last.estimate) > .01 ? bearing(first.estimate,last.estimate) : null,
+    metresPerSecond:length / ((last.midTime - first.midTime) / 1000),
+    points:fixes.map(fix => fix.estimate)
+  };
+}
+
+function previousObservations() {
+  return observers.filter(o => roundOf(o) < activeRound && validPoint(o.position));
+}
+
+function pastRay(o) {
+  const angle = textNumber(o.bearing);
+  if (!number(angle) || angle < 0 || angle > 360) return [];
+  const fitted = previousFixes.find(fix => fix.bearingRound === roundOf(o))?.estimate;
+  const reach = fitted ? Math.max(1000,distance(o.position,fitted)*1.25) : 10000;
+  return Array.from({length:7}, (_,i) => localLatLng(o.position,destination(o.position,angle,reach*i/6)));
+}
+
 function drawResult() {
   resultGroup.clearLayers();
+  historyGroup.clearLayers();
+  previousFixes = roundFixes();
+  movement = estimateMovement(analysisResult?.estimate ? [...previousFixes,analysisResult] : previousFixes);
+  for (const o of previousObservations()) {
+    const ray = pastRay(o);
+    if (ray.length) L.polyline(ray,{color:o.color,opacity:.5,weight:2,dashArray:"6 5",interactive:false}).addTo(historyGroup);
+    L.circleMarker(ll(o.position),{color:o.color,opacity:.65,fillOpacity:.4,radius:5})
+      .bindTooltip(node("span",o.id + " · " + t("Bearing " + roundOf(o)))).addTo(historyGroup);
+  }
+  for (const fix of previousFixes) {
+    L.circleMarker(ll(fix.estimate),{color:"#bd884f",opacity:.65,fillOpacity:.4,radius:6})
+      .bindTooltip(t("Bearing " + fix.bearingRound)).addTo(historyGroup);
+  }
+  if (movement?.points && movement.course !== null) {
+    const path = movement.points.map(p => localLatLng(movement.points[0],p));
+    L.polyline(path,{color:"#b85d24",weight:3,opacity:.95,dashArray:"9 5"})
+      .bindTooltip(movementDetails()).addTo(historyGroup);
+    for (let i = 1; i < movement.points.length; i++) {
+      const from = movement.points[i - 1], to = movement.points[i];
+      const wing = Math.min(150,distance(from,to) * .2);
+      if (wing <= .01) continue;
+      const reverse = bearing(to,from);
+      L.polyline([localLatLng(to,destination(to,reverse-26,wing)),ll(to),localLatLng(to,destination(to,reverse+26,wing))],
+        {color:"#b85d24",weight:3,interactive:false}).addTo(historyGroup);
+    }
+  }
   if (!analysisResult?.estimate) return;
   const p = analysisResult.estimate;
   if (analysisResult.sectorRing) {
@@ -93311,16 +93393,17 @@ function drawResult() {
 }
 
 function fitObservations() {
-  const points = activeObservations().flatMap(o => [o.position, o.referencePosition].filter(validPoint).map(ll));
+  const points = [...activeObservations(),...previousObservations()].flatMap(o => [o.position,o.referencePosition].filter(validPoint).map(ll));
+  points.push(...previousFixes.map(fix => ll(fix.estimate)));
   if (!points.length) {home(); return;}
   if (analysisResult?.estimate) points.push(ll(analysisResult.estimate));
   const reference = points[0][1];
   map.fitBounds(points.map(([lat, lon]) => [lat, reference + wrapLongitude(lon - reference)]), {padding:[58,64], maxZoom:13, animate:false});
 }
 
-function analyse({fit = true} = {}) {
+function evaluateRound(round) {
   const errors = [], rows = [];
-  for (const [i, o] of activeObservations().entries()) {
+  for (const [i, o] of observers.filter(v => roundOf(v) === round).entries()) {
     const blank = !o.position && !o.positionInput && !o.bearing && !o.time && extras.every(([key]) => !o[key]);
     if (blank) continue;
     try {rows.push(rowValidation(o));}
@@ -93328,15 +93411,19 @@ function analyse({fit = true} = {}) {
   }
   if (new Set(rows.map(r => r.id.toLowerCase())).size !== rows.length) errors.push("Use distinct observer IDs.");
   if (rows.length < 2) errors.push("At least two complete observations are required.");
-  lastAnalysisErrors = errors;
-  if (errors.length) {
-    analysisResult = null;
-    analysisTime = null;
-  } else {
-    analysisEngaged = true;
-    analysisResult = {...crossbearing(rows), bearingRound:activeRound};
-    analysisTime = new Date().toISOString();
-  }
+  if (errors.length) return {errors,result:null};
+  const times = rows.map(row => Date.parse(row.time)).sort((a,b) => a-b);
+  const mid = Math.floor(times.length / 2);
+  return {errors,result:{...crossbearing(rows),bearingRound:round,firstTime:times[0],lastTime:times.at(-1),
+    midTime:(times[mid] + times[Math.floor((times.length - 1) / 2)]) / 2}};
+}
+
+function analyse({fit = true, quiet = false} = {}) {
+  const {errors,result} = evaluateRound(activeRound);
+  lastAnalysisErrors = quiet ? [] : errors;
+  analysisResult = result;
+  analysisTime = result ? new Date().toISOString() : null;
+  analysisEngaged = !!result;
   drawResult();
   syncMap();
   renderResults();
@@ -93356,17 +93443,25 @@ function renderResults() {
   $("results").replaceChildren(
     node("p", coords ? "Geometric estimate" : "No reliable intersection", "result-kicker"),
     ...(coords ? [node("p", coords, "result-data"), listItems(details)] : []),
-    listItems(analysisResult.warnings, "warn")
+    listItems(analysisResult.warnings, "warn"),
+    ...(movementDetails() ? [node("p",movementDetails(),movement.warning ? "warn" : "result-data")] : [])
   );
 }
 
 $("analysis").onclick = () => analyse();
 $("fit").onclick = fitObservations;
 $("addObserver").onclick = () => {
+  if (observers.length + (activeRound === 1 ? 1 : 2) > 90) return;
   const o = newObserver();
   observers.push(o);
-  setObservationRound(1);
-  $("position-" + o.key)?.focus();
+  let current = o;
+  if (activeRound > 1) {
+    o.observerGroup = String(o.key) + "-" + Date.now();
+    current = newObserver({id:o.id,observerGroup:o.observerGroup,bearingRound:activeRound});
+    observers.push(current);
+  }
+  invalidateResults();
+  renderObservers(current.key);
 };
 
 function replaceObservers(data) {
@@ -93399,6 +93494,29 @@ $("demo").onclick = () => {
   analyse();
 };
 
+function saveSession(includeImage) {
+  analyse({fit:false,quiet:true});
+  const report = savedReport();
+  const centre = map.getCenter();
+  const session = {
+    ...report, format:"crossbearing-session", activeRound, timeBasis:observationTimeBasis,
+    mapView:{lat:centre.lat,lon:wrapLongitude(centre.lng),zoom:map.getZoom()},
+    mapImage:includeImage ? saveAirSnapshot(airContext(),true) : null
+  };
+  download(JSON.stringify(session,null,2),"crossbear-session-" + report.exportedAt.replaceAll(":","-") + ".json","application/json");
+}
+
+function openSession(source) {
+  if (source.version !== 1 || !Array.isArray(source.observations)) throw Error("Unsupported session file.");
+  importObservations({...source,format:"crossbearing-observations"});
+  observationTimeBasis = source.timeBasis === "utc" ? "utc" : "local";
+  $("timeBasis").value = observationTimeBasis;
+  zoneName.hidden = observationTimeBasis === "utc";
+  setObservationRound([2,3].includes(source.activeRound) ? source.activeRound : 1);
+  const view = source.mapView;
+  if (validPoint(view) && number(view.zoom)) map.setView(ll(view),clamp(view.zoom,map.getMinZoom(),map.getMaxZoom()),{animate:false});
+}
+
 function savedReport() {
   const observations = observers.map(o => {
     let position = o.position;
@@ -93411,7 +93529,7 @@ function savedReport() {
   });
   return {
     format:"crossbearing-observations", version:1, applicationVersion:$("appVersion").textContent.slice(1), coordinateReference:"WGS84", exportedAt:new Date().toISOString(),
-    analysedAt:analysisTime, observations, analysis:analysisResult
+    analysedAt:analysisTime, observations, analysis:analysisResult, roundAnalyses:[...previousFixes,...(analysisResult ? [analysisResult] : [])], movement
   };
 }
 
@@ -93632,6 +93750,13 @@ $("export").onclick = () => {
   const actions = node("div", null, "tool-actions");
   for (const format of ["json","csv","geojson"]) actions.append(button(format === "geojson" ? "GeoJSON" : format.toUpperCase(), () => exportReport(format)));
   actions.append(button("Print / PDF", showPrint));
+  const imageOption = inputField("checkbox");
+  imageOption.checked = true;
+  const sessionActions = node("div",null,"tool-actions");
+  const imageLabel = labelField("Include map image (PNG)",imageOption);
+  imageLabel.classList.add("inline");
+  sessionActions.append(button("Save session",() => saveSession(imageOption.checked)),imageLabel);
+  body.append(sessionActions,node("p","The session file can be opened again via Import. The map image uses the offline basemap.","hint"));
   const forOffline = node("p");
   if (location.protocol === "file:") {
     forOffline.textContent = t("This local HTML file is already the standalone copy.");
@@ -93674,8 +93799,20 @@ $("import").onclick = () => {
       const source = /^[\[{]/.test(content) ? JSON.parse(content) : csvRows(content);
       if (target === "obs") {
         if (observers.some(o => o.position || o.positionInput || o.bearing || o.time || extras.some(([key]) => o[key])) && !confirm(t("Replace the current observations with the imported records?"))) return;
-        importObservations(source);
-        outcome.textContent = t("Observations imported. Analyse to calculate a new fit.");
+        if (source?.format === "crossbearing-session") {
+          openSession(source);
+          outcome.textContent = t("Session opened.");
+          if (typeof source.mapImage === "string" && source.mapImage.startsWith("data:image/png;base64,iVBORw0KGgo")) {
+            const preview = node("img");
+            preview.alt = t("Saved map image");
+            preview.style.maxWidth = "100%";
+            preview.src = source.mapImage;
+            outcome.append(document.createElement("br"),preview);
+          }
+        } else {
+          importObservations(source);
+          outcome.textContent = t("Observations imported. Analyse to calculate a new fit.");
+        }
       } else if (target === "addr") {
         outcome.textContent = msg("{0} address entries loaded for this session.", fmt(importAddresses(source)));
       } else {
@@ -94860,7 +94997,7 @@ function openAirTraffic() {
   showDialog("Air traffic",body);
 }
 
-function saveAirSnapshot(context) {
+function saveAirSnapshot(context, session = false) {
   // Only same-document canvases are drawn. Online map images stay outside the evidence PNG.
   mapDraw();
   const size = map.getSize();
@@ -94895,13 +95032,23 @@ function saveAirSnapshot(context) {
   };
   ctx.save(); ctx.translate(0,header);
   ctx.beginPath(); ctx.rect(0,0,w,h); ctx.clip();
-  for (const track of visibleAirTracks) {
+  for (const track of session ? [] : visibleAirTracks) {
     const color = airColors()[track.type];
     for (const part of track.segments) {
       if (part.length === 1) mark(ll(part[0]),color,3);
       else line(part.map(ll),color,2.4,part[0].time === null);
     }
     if (track.closest) mark(ll(track.closest),color,4.5,track.name);
+  }
+  if (session) {
+    ctx.globalAlpha = .55;
+    for (const o of previousObservations()) {
+      line(pastRay(o),o.color,2,true);
+      mark(ll(o.position),o.color,5,o.id);
+    }
+    for (const fix of previousFixes) mark(ll(fix.estimate),"#bd884f",5,t("Bearing " + fix.bearingRound));
+    ctx.globalAlpha = 1;
+    if (movement?.points) line(movement.points.map(p => localLatLng(movement.points[0],p)),"#b85d24",3,true);
   }
   for (const o of activeObservations().filter(o=>o.position)) {
     const angle = airNumber(o.bearing);
@@ -94925,20 +95072,21 @@ function saveAirSnapshot(context) {
   ctx.font = "11px system-ui,sans-serif"; ctx.fillText("≈ "+distText(scale),16,y-4);
   ctx.restore();
   ctx.fillStyle = ink;
-  ctx.font = "bold 17px system-ui,sans-serif"; ctx.fillText(t("CrossBear · Flight comparison"),10,22,w-20);
+  ctx.font = "bold 17px system-ui,sans-serif"; ctx.fillText(t(session ? "CrossBear · Bearing session" : "CrossBear · Flight comparison"),10,22,w-20);
   ctx.font = "12px system-ui,sans-serif";
   const stamp = context.stamp ? context.stamp.replace("T"," ")+" UTC" : t("No sighting time");
-  ctx.fillText(stamp + " · " + msg("{0} km search radius",context.radius) + (context.stamp ? " · ±5 min" : ""),10,40,w-20);
-  const types = [...new Set(visibleAirTracks.map(track=>track.type))];
+  ctx.fillText(session ? t("Bearing " + activeRound) : stamp + " · " + msg("{0} km search radius",context.radius) + (context.stamp ? " · ±5 min" : ""),10,40,w-20);
+  const types = session ? [] : [...new Set(visibleAirTracks.map(track=>track.type))];
   for (const [i,type] of types.entries()) {
     ctx.fillStyle = airColors()[type]; ctx.fillRect(10+i*116,h+header+11,12,3);
     ctx.fillStyle = ink; ctx.fillText(airSources[type],28+i*116,h+header+17,w-32-i*116);
   }
   const filenames = [...new Set(visibleAirTracks.map(track=>track.file))].join(", ");
-  ctx.fillText(msg("Local tracks · {0}",filenames || t("No points in view")),10,h+header+38,w-20);
+  ctx.fillText(session ? movementDetails() : msg("Local tracks · {0}",filenames || t("No points in view")),10,h+header+38,w-20);
   ctx.fillText(msg("Centre {0}",decimal(context.center,4))+" · "+msg("Snapshot {0}",new Date().toISOString()),10,h+header+55,w-20);
-  ctx.fillText(t("Dashed tracks have no timestamp")+" · "+t("Regional vector map"),10,h+header+72,w-20);
+  ctx.fillText(session ? t("Regional vector map") : t("Dashed tracks have no timestamp")+" · "+t("Regional vector map"),10,h+header+72,w-20);
   ctx.fillText("© OpenStreetMap contributors (ODbL) · Marine Regions / VLIZ (CC BY 4.0)",10,h+header+90,w-20);
+  if (session) return canvas.toDataURL("image/png");
   const filename = t("CrossBear") + "-flight-" + (context.stamp || new Date().toISOString().slice(0,19)).replaceAll(":","-") + ".png";
   canvas.toBlob(blob => {if (blob) download(blob,filename,"image/png");},"image/png");
 }
