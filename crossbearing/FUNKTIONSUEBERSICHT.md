@@ -1,6 +1,6 @@
 # CrossBear / KreuzPeilo · Funktionsübersicht für die Polizei
 
-**Version 1.3.0 · 27. November 2026**
+**Version 1.3.1 · 27. November 2026**
 
 CrossBear unterstützt die Aufnahme, Auswertung und Dokumentation visueller Drohnensichtungen. Zwei oder mehr Beobachtende erfassen ihren jeweiligen Standort, eine rechtweisende Peilung und die Zeit. Die Anwendung stellt die Beobachtungen auf einer Karte dar und schätzt aus den Peilrichtungen eine horizontale Position. Sie lässt sich beispielsweise bei Streifenmeldungen, bei Veranstaltungen oder an einer Landesgrenze einsetzen. Die Rechner funktionieren mit der heruntergeladenen HTML-Datei offline.
 
@@ -13,11 +13,11 @@ CrossBear unterstützt die Aufnahme, Auswertung und Dokumentation visueller Droh
 
 Ordne Beobachtungen zum selben Ereignis derselben Peilrunde zu. Pro Beobachter-ID kannst du Peilung 2 und 3 ergänzen. Der Standort wird aus der vorherigen Peilung übernommen und kann für jede Peilung separat geändert werden. „Jetzt“ übernimmt den aktuellen Zeitpunkt in der gewählten Zeitbasis. Die optionalen Objekthöhen über Grund (AGL) und über mittlerem Meeresspiegel (AMSL) werden dokumentiert.
 
-**Sitzung und Bewegung:** „Export → Sitzung speichern“ lädt eine JSON-Datei mit allen Peilrunden, der gewählten Runde, Zeitbasis und Kartenansicht herunter. Optional wird ein PNG auf der Offline-Grundkarte eingebettet. Öffnen über „Import → Beobachtungen“. Frühere Standorte und Peilungen erscheinen halbtransparent. Kurs über Grund ist die Richtung zwischen erstem und letztem Schnittpunkt. Die Durchschnittsgeschwindigkeit ergibt sich aus der Summe der Strecken zwischen den Schnittpunkten und der Zeit zwischen dem ersten und letzten mittleren Beobachtungszeitpunkt. Überlappende Zeitfenster liefern keine Bewegungswerte.
+**Sitzung und Bewegung:** „Export → Sitzung speichern“ lädt eine JSON-Datei mit allen Peilrunden, der gewählten Runde, Zeitbasis und Kartenansicht herunter. Optional wird ein PNG auf der Offline-Grundkarte eingebettet. Öffnen über „Import → Beobachtungen“. Bei einer Folgepeilung klappt der vorherige Eintrag desselben Beobachters ein und lässt sich über seine Kopfzeile wieder öffnen. Frühere Standorte und Peilungen erscheinen halbtransparent. Kurs über Grund ist die Richtung zwischen erstem und letztem Schnittpunkt. Die Durchschnittsgeschwindigkeit ergibt sich aus der Summe der Strecken zwischen den Schnittpunkten und der Zeit zwischen dem ersten und letzten mittleren Beobachtungszeitpunkt. Überlappende Zeitfenster liefern keine Bewegungswerte.
 
 ## Funktionen und Stand
 
-| Funktion | Stand in 1.3.0 | Bedienung und Grenzen |
+| Funktion | Stand in 1.3.1 | Bedienung und Grenzen |
 | --- | --- | --- |
 | Kreuzpeilung | Implementiert | Zwei bis 30 Beobachtungen mit rechtweisenden Peilungen. Standortwahl per Klick, Koordinate, eingebetteter Suche oder Geräteposition. Eine Karte mit verschiebbaren Griffen stellt die Peilungen dar. Die Analyse gewichtet die Strahlen anhand der Eingabeunsicherheit. |
 | Peilunsicherheit und Schnittbereich | Implementiert | Unsicherheitswinkel pro Beobachtung mit Vorschlägen ±2°, ±5° und ±10°. Fehlende Winkel gehen mit ±3° in die Rechnung ein. Der gemeinsame Bereich nutzt die Winkel bei festen Standorten. Ein offener, leerer oder flächenloser Schnitt wird gemeldet. Die Empfindlichkeitsellipse berücksichtigt zusätzlich die Standorttoleranz. |

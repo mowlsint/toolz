@@ -893,6 +893,13 @@ dialog::backdrop{background:#122b3970}
 .air-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding-left:18px;font-size:12px}
 .air-panel p:empty{display:none}
 @media(max-width:480px){.maptools{flex-wrap:wrap;gap:4px}.mapgroup{min-width:0}.air-filters,.air-import{grid-template-columns:1fr}.air-links{grid-template-columns:1fr}#north{top:96px}}
+.observer .field-action{background:#08675d;color:white;border:1px solid #064d47;font-weight:700}
+.observer .field-action:hover:enabled{background:#054f48;color:white}
+.observer .field-action:disabled{background:#667775;color:white;opacity:.7}
+[data-theme=dark] .observer .field-action:enabled{background:#8cdbcb;color:#10372f;border-color:#8cdbcb}
+.observer .field-action:focus-visible,.bearing-panel>summary:focus-visible{outline:3px solid #e79425;outline-offset:2px}
+.bearing-panel{margin:0}
+.bearing-panel>summary{padding:5px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -956,7 +963,7 @@ dialog::backdrop{background:#122b3970}
   </div>
 </main>
 <footer>
-  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.3.0</span>
+  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.3.1</span>
   <select id="format" aria-label="Coordinate display format"><option>DD</option><option>DDM</option><option>DMS</option><option>UTM</option><option>MGRS</option><option value="GK">Gauß–Krüger</option><option>Maidenhead</option><option>Plus Code</option></select>
   <button id="import" type="button">Import</button>
   <button id="export" type="button">Export</button>
@@ -2257,6 +2264,7 @@ const german = {
   "The GeoJSON file contains no displayable geometry.": "Die GeoJSON-Datei enthält keine darstellbare Geometrie.",
   "Save the current observations and the latest analysis, including warnings.": "Speichere Beobachtungen, letzte Auswertung und Hinweise.",
   "Print / PDF": "Drucken / PDF",
+  "Overall course undefined · average speed {0} km/h ({1} kn)": "Gesamtkurs unbestimmt · Durchschnittsgeschwindigkeit {0} km/h ({1} kn)",
   "Save session": "Sitzung speichern",
   "Include map image (PNG)": "Kartenbild (PNG) einbetten",
   "The session file can be opened again via Import. The map image uses the offline basemap.": "Die Sitzungsdatei lässt sich über Import wieder öffnen. Das Kartenbild verwendet die Offline-Grundkarte.",
@@ -92435,6 +92443,10 @@ const relatedObservations = o => observers.filter(v => v === o || (o.observerGro
 function setObservationRound(round) {
   cancelPick(true);
   activeRound = round;
+  for (const row of observers) {
+    if (roundOf(row) === round) row.folded = false;
+    else if (roundOf(row) < round && relatedObservations(row).some(v => roundOf(v) === round)) row.folded = true;
+  }
   $("observationRound").value = String(round);
   analysisDisplay = "Requires two complete observations.";
   analyse({fit:false, quiet:true});
@@ -92781,6 +92793,8 @@ function observerCard(o) {
       observation.id = id.value;
       const field = $("observer-id-" + observation.key);
       if (field && field !== id) field.value = id.value;
+      const title = $("bearing-title-" + observation.key);
+      if (title) title.textContent = id.value + " · " + t("Bearing " + roundOf(observation));
     }
     invalidateResults();
     syncMap();
@@ -92796,7 +92810,6 @@ function observerCard(o) {
   remove.disabled = roundOf(o) === 1 && observers.filter(v => roundOf(v) === 1).length <= 2;
   top.append(labelField("Observer ID", id), remove);
   const pos = inputField("text", o.positionInput, {id:"position-" + o.key, placeholder:"Coordinates, place or street", spellcheck:false, maxLength:350, autocomplete:"off"});
-  const roundLabel = node("p", "Bearing " + roundOf(o), "hint observer-round-label");
   const count = node("div", positionLabel(o), "hint");
   count.id = "lookup-" + o.key;
   const resolve = () => {
@@ -92809,6 +92822,7 @@ function observerCard(o) {
   const positionRow = node("div", null, "positions");
   const pick = button("Map", () => startPick(o), msg("Choose {0} position on map", o.id));
   const gps = button("GPS", () => collectGPS(o), msg("Use device location for {0}", o.id));
+  pick.classList.add("field-action");
   positionRow.append(labelField("Observer position", pos), pick, gps);
   const fields = node("div", null, "fieldrow");
   const bearingInput = inputField("number", o.bearing, {id:"bearing-" + o.key,min:0,max:360,step:"any",placeholder:"0–359.9"});
@@ -92816,6 +92830,7 @@ function observerCard(o) {
   bearingInput.onchange = () => {if (analysisEngaged) analyse({fit:false});};
   const bearingBox = node("div", null, "bearing-field");
   const aim = button("Aim", () => aimBearing(o), msg("Set bearing for {0} on the map", o.id));
+  aim.classList.add("field-action");
   aim.id = "aim-" + o.key;
   aim.disabled = !o.position;
   bearingBox.append(labelField("Bearing (° true)", bearingInput), aim);
@@ -92852,6 +92867,7 @@ function observerCard(o) {
     time.value = basis === "local" ? localDateText(instant) : instant.toISOString().slice(0, 19);
     updateTime(instant);
   }));
+  timeBox.querySelector("button").classList.add("field-action");
   fields.append(bearingBox, timeBox);
   const ranges = node("div", null, "observer-ranges");
   ranges.id = "ranges-" + o.key;
@@ -92913,7 +92929,13 @@ function observerCard(o) {
     details.append(group);
   }
   details.append(measurementInput(o, "notes", "Notes"));
-  box.append(top, roundLabel, positionRow, count, fields, ranges, details);
+  const panel = node("details", null, "bearing-panel");
+  panel.open = !o.folded;
+  const summary = node("summary",o.id + " · " + t("Bearing " + roundOf(o)));
+  summary.id = "bearing-title-" + o.key;
+  panel.ontoggle = () => {o.folded = !panel.open;};
+  panel.append(summary,top,positionRow,count,fields,ranges,details);
+  box.append(panel);
   if (roundOf(o) === 1 && observers.length < 90) {
     const rounds = new Set(relatedObservations(o).map(roundOf));
     const followups = node("div", null, "tool-actions observer-followup");
@@ -93313,7 +93335,8 @@ function ellipseRing(result) {
 function movementDetails() {
   if (!movement) return "";
   if (movement.warning) return t(movement.warning);
-  if (movement.course === null) return t("No course can be determined from coincident estimates.");
+  if (movement.course === null) return msg("Overall course undefined · average speed {0} km/h ({1} kn)",
+    fmt(movement.metresPerSecond * 3.6,1),fmt(movement.metresPerSecond * 3600 / 1852,1));
   return msg("Estimated course over ground {0}° true · average speed {1} km/h ({2} kn)",
     fmt(movement.course,1),fmt(movement.metresPerSecond * 3.6,1),fmt(movement.metresPerSecond * 3600 / 1852,1));
 }
@@ -93366,7 +93389,7 @@ function drawResult() {
     L.circleMarker(ll(fix.estimate),{color:"#bd884f",opacity:.65,fillOpacity:.4,radius:6})
       .bindTooltip(t("Bearing " + fix.bearingRound)).addTo(historyGroup);
   }
-  if (movement?.points && movement.course !== null) {
+  if (movement?.points) {
     const path = movement.points.map(p => localLatLng(movement.points[0],p));
     L.polyline(path,{color:"#b85d24",weight:3,opacity:.95,dashArray:"9 5"})
       .bindTooltip(movementDetails()).addTo(historyGroup);
@@ -93466,6 +93489,10 @@ $("addObserver").onclick = () => {
 
 function replaceObservers(data) {
   cancelPick();
+  for (const cache of [marks,bearingHandles,references]) {
+    for (const layer of cache.values()) layer.remove();
+    cache.clear();
+  }
   nextObserver = 1;
   observers = data.map(newObserver);
   while (observers.filter(o => roundOf(o) === 1).length < 2) observers.push(newObserver());
