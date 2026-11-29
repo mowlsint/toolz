@@ -963,7 +963,7 @@ dialog::backdrop{background:#122b3970}
   </div>
 </main>
 <footer>
-  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.3.1</span>
+  <span class="foot-state" id="connection" aria-live="polite">Offline vector</span><span id="appVersion" title="CrossBear">v1.3.2</span>
   <select id="format" aria-label="Coordinate display format"><option>DD</option><option>DDM</option><option>DMS</option><option>UTM</option><option>MGRS</option><option value="GK">Gauß–Krüger</option><option>Maidenhead</option><option>Plus Code</option></select>
   <button id="import" type="button">Import</button>
   <button id="export" type="button">Export</button>
@@ -2265,6 +2265,8 @@ const german = {
   "Save the current observations and the latest analysis, including warnings.": "Speichere Beobachtungen, letzte Auswertung und Hinweise.",
   "Print / PDF": "Drucken / PDF",
   "Overall course undefined · average speed {0} km/h ({1} kn)": "Gesamtkurs unbestimmt · Durchschnittsgeschwindigkeit {0} km/h ({1} kn)",
+  "Speed is estimated from bearing fixes. Bearing errors can also shift the apparent position.": "Die Geschwindigkeit ist aus Peilungen geschätzt. Auch Peilfehler können die scheinbare Position verschieben.",
+  "At least one displacement is within the estimated positional uncertainty. The apparent movement on that leg could be due to bearing errors alone.": "Mindestens eine Ortsänderung liegt im Bereich der geschätzten Positionsunsicherheit. Auf diesem Abschnitt könnten allein Peilfehler die Bewegung vortäuschen.",
   "Save session": "Sitzung speichern",
   "Include map image (PNG)": "Kartenbild (PNG) einbetten",
   "The session file can be opened again via Import. The map image uses the offline basemap.": "Die Sitzungsdatei lässt sich über Import wieder öffnen. Das Kartenbild verwendet die Offline-Grundkarte.",
@@ -93348,15 +93350,24 @@ function roundFixes() {
 function estimateMovement(fixes) {
   if (fixes.length < 2) return null;
   let length = 0;
+  let uncertainDisplacement = false;
   for (let i = 1; i < fixes.length; i++) {
     if (fixes[i - 1].lastTime >= fixes[i].firstTime) {
       return {warning:"Course and speed require separate, chronological observation times for each round."};
     }
-    length += distance(fixes[i - 1].estimate, fixes[i].estimate);
+    const start = fixes[i - 1], end = fixes[i];
+    const leg = distance(start.estimate,end.estimate);
+    // A conservative screen using the outer radius of each sensitivity ellipse.
+    if (leg <= start.semiMajor + end.semiMajor) uncertainDisplacement = true;
+    length += leg;
   }
   const first = fixes[0], last = fixes.at(-1);
   return {
     course:distance(first.estimate,last.estimate) > .01 ? bearing(first.estimate,last.estimate) : null,
+    interpretation:uncertainDisplacement
+      ? "At least one displacement is within the estimated positional uncertainty. The apparent movement on that leg could be due to bearing errors alone."
+      : "Speed is estimated from bearing fixes. Bearing errors can also shift the apparent position.",
+    uncertainDisplacement,
     metresPerSecond:length / ((last.midTime - first.midTime) / 1000),
     points:fixes.map(fix => fix.estimate)
   };
@@ -93392,7 +93403,7 @@ function drawResult() {
   if (movement?.points) {
     const path = movement.points.map(p => localLatLng(movement.points[0],p));
     L.polyline(path,{color:"#b85d24",weight:3,opacity:.95,dashArray:"9 5"})
-      .bindTooltip(movementDetails()).addTo(historyGroup);
+      .bindTooltip(movementDetails() + " · " + t(movement.interpretation)).addTo(historyGroup);
     for (let i = 1; i < movement.points.length; i++) {
       const from = movement.points[i - 1], to = movement.points[i];
       const wing = Math.min(150,distance(from,to) * .2);
@@ -93467,7 +93478,8 @@ function renderResults() {
     node("p", coords ? "Geometric estimate" : "No reliable intersection", "result-kicker"),
     ...(coords ? [node("p", coords, "result-data"), listItems(details)] : []),
     listItems(analysisResult.warnings, "warn"),
-    ...(movementDetails() ? [node("p",movementDetails(),movement.warning ? "warn" : "result-data")] : [])
+    ...(movementDetails() ? [node("p",movementDetails(),movement.warning ? "warn" : "result-data")] : []),
+    ...(movement?.interpretation ? [node("p",movement.interpretation,movement.uncertainDisplacement ? "warn" : "hint")] : [])
   );
 }
 
@@ -93632,7 +93644,9 @@ function showPrint() {
     node("p", "v" + report.applicationVersion + " · " + msg("Exported {0}", report.exportedAt) + (report.analysedAt ? " · " + msg("Analysed {0}", report.analysedAt) : "")),
     ...reports, node("h2",t("Geometric analysis") + (report.analysis ? " · " + t("Bearing " + report.analysis.bearingRound) : "")),
     node("p", report.analysis?.method || (report.analysis ? "A stable intersection could not be calculated." : "No analysis recorded.")),
-    listItems(resultLines(report.analysis)), listItems(report.analysis?.warnings || []));
+    listItems(resultLines(report.analysis)), listItems(report.analysis?.warnings || []),
+    ...(movement ? [node("p",movementDetails())] : []),
+    ...(movement?.interpretation ? [node("p",movement.interpretation)] : []));
   if ($("dialog").open) $("dialog").close();
   window.print();
 }
@@ -95108,6 +95122,7 @@ function saveAirSnapshot(context, session = false) {
     ctx.fillStyle = airColors()[type]; ctx.fillRect(10+i*116,h+header+11,12,3);
     ctx.fillStyle = ink; ctx.fillText(airSources[type],28+i*116,h+header+17,w-32-i*116);
   }
+  if (session && movement?.interpretation) ctx.fillText(t(movement.interpretation),10,h+header+18,w-20);
   const filenames = [...new Set(visibleAirTracks.map(track=>track.file))].join(", ");
   ctx.fillText(session ? movementDetails() : msg("Local tracks · {0}",filenames || t("No points in view")),10,h+header+38,w-20);
   ctx.fillText(msg("Centre {0}",decimal(context.center,4))+" · "+msg("Snapshot {0}",new Date().toISOString()),10,h+header+55,w-20);
