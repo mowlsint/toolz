@@ -14,7 +14,7 @@ function newEntry(input={}){
  const e={id:String(input.id||'ms_'+hash(JSON.stringify(input))),origin:String(input.origin||'manual'),originalId:input.originalId||null,
  title:normalize(input.title||''),originalText:String(input.originalText||''),originalLanguage:['de','en','gemischt','unbestimmt'].includes(input.originalLanguage)?input.originalLanguage:'unbestimmt',
  germanText:String(input.germanText||''),translationReviewed:!!input.translationReviewed,
- category:CAT[input.category]?input.category:'osint',recordKind:input.recordKind==='document_context'?'document_context':'report_candidate',
+ category:CAT[input.category]?input.category:'osint',recordKind:['document_context','technical_exclusion'].includes(input.recordKind)?input.recordKind:'report_candidate',
  eventDate:mkDate(input.eventDate),eventTime:validTime(input.eventTime),eventDateStatus:normalize(input.eventDateStatus||'unknown'),eventDateEvidence:normalize(input.eventDateEvidence||''),
  reportDate:mkDate(input.reportDate),publicationDate:mkDate(input.publicationDate),receivedAt:normalize(input.receivedAt||''),
  sourceName:normalize(input.sourceName||''),sourceFile:normalize(input.sourceFile||''),sourcePage:input.sourcePage??null,sourcePageEnd:input.sourcePageEnd??null,sourceSection:normalize(input.sourceSection||''),
@@ -22,7 +22,7 @@ function newEntry(input={}){
  originalSources:Array.isArray(input.originalSources)?input.originalSources.slice(0,32):[],warnings:(Array.isArray(input.warnings)?input.warnings:[]).filter(x=>typeof x==='string'),
  reviewed:!!input.reviewed,include:!!input.include,reviewNote:normalize(input.reviewNote||''),vessel:normalize(input.vessel||''),imo:normalize(input.imo||''),port:normalize(input.port||''),region:normalize(input.region||''),status:normalize(input.status||'ungeprüft')};
  if(!e.eventDate)e.eventDateStatus=e.eventDateStatus==='known'?'unknown':e.eventDateStatus;
- if(e.recordKind==='document_context')e.include=false;
+ if(e.recordKind!=='report_candidate')e.include=false;
  return e;
 }
 function fromWlRecord(r){
@@ -33,14 +33,14 @@ function fromWlRecord(r){
  category:'osint',recordKind:r.record_kind, eventDate:d.value,eventDateStatus:d.status||'unknown',eventDateEvidence:[d.basis,d.evidence].filter(Boolean).join(' — '),
  reportDate:r.report_date?.value,publicationDate:r.publication_date?.value,receivedAt:r.received_at,
  sourceName:r.source_name,sourceFile:r.source_file,sourcePage:r.source_page,sourcePageEnd:r.source_page_end,sourceSection:r.source_section,
- urls:r.urls,originalSources:r.source_origins,warnings:[...(r.review||[]),...(d.review_required?['Ereignisdatum muss anhand der Quelle geprüft werden.']:[])],
+ urls:r.urls,originalSources:[...(r.source_origins||[]),...(r.duplicate_sources||[])].concat(r.provenance?[r.provenance]:[]),warnings:[...(r.review||[]),...(d.review_required?['Ereignisdatum muss anhand der Quelle geprüft werden.']:[])],
  status:r.status});
 }
 function parseWlJson(text){let data;try{data=JSON.parse(text)}catch{throw Error('Ungültige JSON-Datei')}
  if(!data||data.schema!==WL_BUNDLE||!Array.isArray(data.items))throw Error('Kein White-Lightning-JSON-Bundle v1');
  if(data.items.length>5000)throw Error('Mehr als 5000 Einträge: Bitte aufteilen');
  const entries=[],contexts=[],warnings=[],seen=new Set();
- for(const r of data.items){try{if(r.schema&&r.schema!=='mowlsint.white_lightning.event.v1')throw Error('Unbekanntes Ereignisschema');const x=fromWlRecord(r);if(seen.has(x.id)){warnings.push('Doppelte Meldungs-ID '+x.id+' übersprungen');continue;}seen.add(x.id);(x.recordKind==='document_context'?contexts:entries).push(x);}catch(e){warnings.push('Datensatz konnte nicht übernommen werden: '+e.message)}}
+ for(const r of data.items){try{if(r.schema&&r.schema!=='mowlsint.white_lightning.event.v1')throw Error('Unbekanntes Ereignisschema');const x=fromWlRecord(r);if(seen.has(x.id)){warnings.push('Doppelte Meldungs-ID '+x.id+' übersprungen');continue;}seen.add(x.id);(x.recordKind!=='report_candidate'?contexts:entries).push(x);}catch(e){warnings.push('Datensatz konnte nicht übernommen werden: '+e.message)}}
  return {entries,contexts,warnings,format:'wl-json'};
 }
 function unescapeMd(s){return String(s||'').replace(/\\([_\\*`])/g,'$1');}
@@ -51,20 +51,20 @@ function parseMdBlock(s){
  return {title:(s.match(/^###\s+(.+)$/m)||[])[1]||'', text:getText(), recordKind:get('Datensatztyp'), lang:get('Originalsprache'),
  eventDate:date('Ereignisdatum'),eventDateStatus:status||'unknown',reportDate:date('Meldedatum'),publicationDate:date('Veröffentlichungsdatum'),
  sourceName:get('Quelle'),sourceFile:get('Quelldatei'),sourceSection:get('Quellabschnitt'),sourcePage:Number(get('Seite von'))||null,sourcePageEnd:Number(get('Seite bis'))||null,
- links:get('Links').split(' | ').filter(x=>/^https?:\/\//.test(x)),reviewNotes:get('Prüfhinweise')};
+ links:[...get('Links').split(' | '),...(s.match(/^\s{2}-\s+https?:\/\/[^\n]+$/gm)||[]).map(line=>unescapeMd(line.trim().slice(2)))].filter(x=>/^https?:\/\//.test(x)),reviewNotes:get('Prüfhinweise')};
 }
 function parseWlMarkdown(text){if(!/^\s*<!-- WL_FORMAT: mowlsint\.white_lightning\.markdown\.v1 -->/.test(text||''))throw Error('Keine White-Lightning-Markdown-Datei mit Formatkennung');
  const chunks=[],re=/<!-- WL_RECORD_START id="([A-Za-z0-9_-]+)" variant="(original|de_translation)" -->\s*([\s\S]*?)\s*<!-- WL_RECORD_END -->/g;let m;
  while((m=re.exec(text))!==null){chunks.push({id:m[1],variant:m[2],raw:m[3]});if(chunks.length>8000)throw Error('Zu viele Markdown-Datensätze')}
  const starts=(text.match(/<!-- WL_RECORD_START\b/g)||[]).length,ends=(text.match(/<!-- WL_RECORD_END -->/g)||[]).length;
  if(!chunks.length||starts!==chunks.length||ends!==chunks.length)throw Error('Datensatzmarkierungen fehlen oder sind beschädigt');
- const byId=new Map(),warnings=[];for(const ch of chunks){let parsed=parseMdBlock(ch.raw),o=byId.get(ch.id)||{id:ch.id};if(ch.variant==='original'){if(o.original)throw Error('Mehrfaches Original zur ID '+ch.id);o.original=parsed;}else{if(o.translation)throw Error('Mehrfache Übersetzung zur ID '+ch.id);o.translation=parsed;}byId.set(ch.id,o)}
+ const byId=new Map(),warnings=[];for(const ch of chunks){let parsed=parseMdBlock(ch.raw),o=byId.get(ch.id)||{id:ch.id};if(ch.variant==='original'){if(o.original)throw Error('Mehrfaches Original zur ID '+ch.id);o.original=parsed;}else{if(o.translation)throw Error('Mehrfache Übersetzung zur ID '+ch.id);o.translation={...parsed,raw:ch.raw};}byId.set(ch.id,o)}
  const entries=[],contexts=[];for(const o of byId.values()){if(!o.original){warnings.push('Übersetzung ohne englisches Original: '+o.id+' – übersprungen');continue}const a=o.original;const rec=newEntry({id:o.id,originalId:o.id,origin:'white-lightning-md',title:a.title,originalText:a.text,originalLanguage:a.lang,
  germanText:a.lang==='de'?a.text:(o.translation?.text||''),translationReviewed:a.lang==='de'||/manuell geprüft/i.test(o.translation?.raw||''),
  category:'osint',recordKind:a.recordKind,eventDate:a.eventDate,eventDateStatus:a.eventDateStatus,reportDate:a.reportDate,publicationDate:a.publicationDate,
  sourceName:a.sourceName,sourceFile:a.sourceFile,sourcePage:a.sourcePage,sourcePageEnd:a.sourcePageEnd,sourceSection:a.sourceSection,urls:a.links,
  warnings:[a.reviewNotes,...(o.translation?['Übersetzung aus MD übernommen; Prüfstatus bitte nachkontrollieren.']:[])].filter(Boolean)});
- (rec.recordKind==='document_context'?contexts:entries).push(rec)}
+ (rec.recordKind!=='report_candidate'?contexts:entries).push(rec)}
  return {entries,contexts,warnings,format:'wl-md'};
 }
 function deToISO(v){const s=normalize(v);if(/\b(?:DATUM UNKLAR|NICHT ERMITTELT|UNBEKANNT|-)\b/i.test(s)||s==='-')return '';let m=s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);return m?mkDate(m[3]+'-'+m[2]+'-'+m[1]):mkDate(s)}

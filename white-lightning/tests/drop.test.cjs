@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const WLDrop=require('./wl-drop.js');
+const WLDrop=require('../wl-drop.js');
 const file=(name)=>({name,arrayBuffer:async()=>new ArrayBuffer(10),size:10});
 const f=file('Meldung.msg');
 assert.deepEqual(WLDrop.assessDrop({files:[f]}).files,[f]);

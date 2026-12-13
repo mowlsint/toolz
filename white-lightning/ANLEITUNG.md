@@ -1,4 +1,4 @@
-# White Lightning – Bedienungsanleitung (Version 1.3.1)
+# White Lightning – Bedienungsanleitung (Version 1.4.0)
 
 **Stand:** 9. November 2026. **Zweck:** Lokale Rohdatendestillation, kein Lagebild. Die deutsche Wochenlage wird separat mit [Moonshine](../moonshine/) erstellt.
 
@@ -24,7 +24,7 @@ Bei Markdown dienen wiederkehrende Überschriften, bei TXT erkennbare Nummerieru
 
 Das vorhandene [MD ↔ PDF Studio](https://mowlsint.github.io/toolz/md-pdf/) besitzt Browser-OCR. Diese lädt beim ersten Einsatz jedoch Tesseract.js und Sprachdaten aus dem Internet. **Auf einem gesperrten Dienstrechner** kann dies untersagt oder technisch blockiert sein. In diesem Fall ausschließlich die dienstlich zugelassene OCR verwenden. White Lightning selbst lädt keine OCR-Modelle.
 
-**Ebenfalls beachten:** White Lightning lädt beim direkten PDF-Import PDF.js von einem externen CDN. Ist diese Bibliothek im Dienstnetz gesperrt, das PDF mit zugelassenen Mitteln in TXT/MD umwandeln. Der TXT-/MD-Import benötigt diese PDF-Bibliothek nicht.
+**Ebenfalls beachten:** White Lightning liefert PDF.js und seinen Worker im lokalen Anwendungspaket mit. Für PDFs ohne lesbare Textebene kann ein zugelassenes OCR-Werkzeug TXT oder Markdown erzeugen. Der TXT-/MD-Import benötigt diese PDF-Bibliothek nicht.
 
 ### Schritt 3 – Einzelmeldungen und Daten prüfen
 
@@ -76,7 +76,7 @@ Im Bereich **„04 · Textdestillat exportieren“**:
 
 | Problem | Lösung |
 | --- | --- |
-| PDF-Import in White Lightning blockiert | Prüfen, ob PDF.js/CDN erreichbar ist; sonst mit dienstlich zugelassenem Werkzeug in MD/TXT umwandeln. |
+| PDF-Import in White Lightning blockiert | Prüfen, ob das Anwendungspaket vollständig verfügbar ist und die PDF-Datei eine lesbare Textebene enthält. |
 | Scan-PDF liefert keinen Text | Zunächst zugelassene OCR nutzen, Ergebnis prüfen und als MD/TXT importieren. |
 | White Lightning hat zwei Artikel vermischt | Trennmarker `[[WL-TRENNEN]]` setzen und aufteilen. |
 | Moonshine lehnt JSON ab | White-Lightning-**Bundle-JSON** (nicht beliebige JSON-Datei) exportieren; Arbeitsstand-JSON gesondert über „Arbeitsstand laden“ öffnen. |
@@ -91,7 +91,7 @@ Im Bereich **„04 · Textdestillat exportieren“**:
 
 Die beiden Anwendungen arbeiten lokal im Browser; der öffentliche GitHub-Repository enthält ausschließlich Programmcode, Testtexte und Dokumentation, **keine** importierten dienstlichen E-Mails, Berichte oder Original-PDFs. Die Dateien müssen nur dort verarbeitet und abgelegt werden, wo dies dienstlich zulässig ist. Insbesondere klassifizierte Informationen, personenbezogene Daten und lizenzierte Pressevolltexte dürfen nicht ohne passende Berechtigung in fremde Webdienste oder öffentliche Repositories übertragen werden. Automatische Quellen- oder Tatsachenverifikation findet nicht statt.
 
-**Abnahmehinweis:** Die deterministischen Import-, Datums-, Kategorien- und Exporttests wurden ausgeführt. Die vollständige GUI-Abnahme in einem tatsächlichen Dienstbrowser und die Gleichwertigkeit mit allen alten Spezialparsern der Version 3.6 sind **nicht** nachgewiesen.
+**Abnahmehinweis:** Die Regressionstests verwenden synthetische Daten. Offline-Browserprüfungen decken den lokalen PDF-, DOCX- und EML-Import ab. Die vollständige GUI-Abnahme in einem tatsächlichen Dienstbrowser und die Gleichwertigkeit mit allen alten Spezialparsern der Version 3.6 sind **nicht** nachgewiesen.
 
 ## Pflege und Aktualisierung
 

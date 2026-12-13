@@ -37,7 +37,12 @@ function parseMSG(buffer){const c=new CFB(buffer),root=c.dirs[0],time=c.timeMap(
   const filename=c.text(storage,'3707')||c.text(storage,'3704')||'unbenannter-anhang.bin';const bytes=c.property(storage,'37010102');if(bytes&&bytes.length)files.push({filename,bytes});
   else files.push({filename,unsupported:true});
  }
- return {subject:c.text(root,'0037')||'',body:c.text(root,'1000')||'',sent_at:time.sent,received_at:time.received,attachments:files, warning:!time.sent?'Kein verlässlicher Sendezeitstempel in den MAPI-Eigenschaften':''};
+ const html=c.property(root,'10130102');
+ const warning=!time.sent?'Kein verlässlicher Sendezeitstempel in den MAPI-Eigenschaften':'';
+ return {subject:c.text(root,'0037')||'',body:c.text(root,'1000')||'',html_body:html?decode(html):'',
+  from:c.text(root,'5D01')||c.text(root,'0C1F')||c.text(root,'0C1A')||'',
+  headers:c.text(root,'007D')||'',message_id:c.text(root,'1035')||'',sent_at:time.sent,received_at:time.received,
+  attachments:files,warning,warnings:warning?[warning]:[]};
 }
 return {parseMSG,CFB};
 });

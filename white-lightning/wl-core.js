@@ -1,100 +1,147 @@
-/* MOwlSINT White Lightning — deterministic text distiller. No network, no AI. */
+/* MOwlSINT White Lightning — deterministic text distiller. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.WLCore = factory();
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./wl-dates.js'), require('./wl-evidence.js'));
+  else root.WLCore = factory(root.WLDates, root.WLEvidence);
+})(globalThis, function (dates, evidence) {
   'use strict';
+  const VERSION = '1.0.0';
   const SCHEMA = 'mowlsint.white_lightning.event.v1';
+  const BUNDLE_SCHEMA = 'mowlsint.white_lightning.bundle.v1';
   const UNKNOWN = { event_date: '[EREIGNISDATUM NICHT ERMITTELT]', report_date: '[MELDEDATUM NICHT ERMITTELT]', published_date: '[VEROEFFENTLICHUNGSDATUM NICHT ERMITTELT]' };
-  const MONTHS = {januar:1,jan:1,februar:2,feb:2,maerz:3,märz:3,mar:3,march:3,april:4,apr:4,mai:5,may:5,juni:6,jun:6,june:6,juli:7,jul:7,july:7,august:8,aug:8,september:9,sep:9,sept:9,october:10,oct:10,oktober:10,okt:10,november:11,nov:11,december:12,dec:12,dezember:12,dez:12};
-  const MONTH_RE='(?:Januar|Jan\\.?|Februar|Feb\\.?|März|Maerz|March|Mar\\.?|April|Apr\\.?|Mai|May|Juni|Jun\\.?|June|Juli|Jul\\.?|July|August|Aug\\.?|September|Sept?\\.?|October|Oct\\.?|Oktober|Okt\\.?|November|Nov\\.?|December|Dec\\.?|Dezember|Dez\\.?)';
-  const detectLanguage = (s) => { const t=' '+String(s||'').toLowerCase()+' ';const de=(t.match(/\b(?:der|die|das|und|wurde|wurden|schiff|hafen|behörden|polizei|mit|für|am|im)\b/g)||[]).length;const en=(t.match(/\b(?:the|and|was|were|ship|vessel|port|authorities|with|from|that|this)\b/g)||[]).length;return Math.max(de,en)<2?'unbestimmt':Math.abs(de-en)<2?'gemischt':de>en?'de':'en'; };
-  const hash = (s) => { let h=2166136261; for (const c of String(s)) {h^=c.charCodeAt(0);h=Math.imul(h,16777619);} return (h>>>0).toString(16).padStart(8,'0'); };
-  const trimmed = x => String(x ?? '').replace(/\r\n?/g,'\n').trim();
-  function isoDay(y,m,d){y=Number(y);m=Number(m);d=Number(d);if(y<1900||y>2200||m<1||m>12||d<1||d>31)return null;const x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null;}
-  function dayFromRFC(text){ const t=trimmed(text);if(!t)return null;const d=new Date(t);if(!Number.isFinite(d.getTime()))return null;return d.toISOString(); }
-  function dateFromIsoInstant(t){return /^\d{4}-\d{2}-\d{2}/.test(t||'')?t.slice(0,10):null;}
-  function dateObj(value=null, status='unknown', basis='', evidence='', opts={}){
-    return { value:value||null, status:value?'known':status, precision:value?'day':(opts.precision||null), basis:basis||null, evidence:evidence||null, review_required:!!opts.review_required, candidates:opts.candidates||[] };
+  const { dateObj, detectEventDate, detectPublished, detectUpdated, parseDate } = dates;
+  const { getUrls, provenance, relevance, clusterRecords } = evidence;
+
+  function detectLanguage(input) {
+    const text = String(input ?? '').toLowerCase();
+    const de = (text.match(/\b(?:der|die|das|und|wurde|wurden|schiff|hafen|behörden|polizei|mit|für|am|im)\b/g) || []).length;
+    const en = (text.match(/\b(?:the|and|was|were|ship|vessel|port|authorities|with|from|that|this)\b/g) || []).length;
+    if (Math.max(de, en) < 2) return 'unbestimmt';
+    return Math.abs(de - en) < 2 ? 'gemischt' : de > en ? 'de' : 'en';
   }
-  function cleanText(source){
-    let s=trimmed(source).replace(/\u0000/g,'').replace(/[\u200b\ufeff]/g,'');
-    s=s.replace(/=\n/g,'').replace(/\bhttps?:\/\/[^\s<>"']{1200,}/gi,'[URL über 1200 Zeichen ausgeblendet]');
-    const lines=s.split('\n');const keep=[];let dropped=0;
-    for(let i=0;i<lines.length;i++){
-      const l=lines[i].trim();
-      if (/^ACHTUNG!!\s*Diese E-Mail erreicht Sie von einem Absender außerhalb/i.test(l)) {dropped++;continue;}
-      if (/^(?:This email originated from outside|External sender warning|CAUTION: external email)/i.test(l)) {dropped++;continue;}
-      if (/^(?:Diese E-Mail kann vertrauliche Informationen|This e-mail and any attachments are confidential)/i.test(l)) {dropped++;continue;}
-      if (/^_{15,}$/.test(l)) {dropped++;continue;}
-      keep.push(lines[i].replace(/[\t ]+$/,''));
+
+  function hash(input, seed = 2166136261) {
+    let value = seed;
+    const text = String(input);
+    for (let i = 0; i < text.length; i++) {
+      value = Math.imul(value ^ text.charCodeAt(i), 16777619);
     }
-    return {text:keep.join('\n').replace(/\n{4,}/g,'\n\n\n').trim(),removed_lines:dropped};
+    return (value >>> 0).toString(16).padStart(8, '0');
   }
-  function getUrls(s){const found=String(s||'').match(/https?:\/\/[^\s<>"']+/gi)||[];return [...new Set(found.map(u=>u.replace(/[),.;\]]+$/,'')))].slice(0,60);}
-  function candidateDates(source){
-    const s=String(source||'').slice(0,120000);const matches=[];let m;
-    const regexes=[
-      /\b(20\d{2}|19\d{2})-(0?[1-9]|1[0-2])-([0-3]?\d)\b/g,
-      /\b([0-3]?\d)\.\s*(0?[1-9]|1[0-2])\.\s*((?:19|20)\d{2})\b/g,
-      new RegExp('\\b([0-3]?\\d)\\.?\\s+('+MONTH_RE+')\\s*,?\\s*((?:19|20)\\d{2})\\b','gi'),
-      new RegExp('\\b('+MONTH_RE+')\\s+([0-3]?\\d),?\\s*((?:19|20)\\d{2})\\b','gi'),
-      new RegExp('\\b('+MONTH_RE+')\\s+([0-3]?\\d)(?!\\s*,?\\s*(?:19|20)\\d{2})\\b','gi'),
-      new RegExp('\\b([0-3]?\\d)\\.?\\s+('+MONTH_RE+')(?!\\s*,?\\s*(?:19|20)\\d{2})\\b','gi')
-    ];
-    regexes.forEach((r,kind)=>{while((m=r.exec(s))!==null){let value=null,precision='day',month,day,year;
-      if(kind===0){year=m[1];month=m[2];day=m[3];}
-      if(kind===1){day=m[1];month=m[2];year=m[3];}
-      if(kind===2){day=m[1];month=MONTHS[m[2].toLowerCase().replace(/\.$/,'')];year=m[3];}
-      if(kind===3){month=MONTHS[m[1].toLowerCase().replace(/\.$/,'')];day=m[2];year=m[3];}
-      if(kind===4){month=MONTHS[m[1].toLowerCase().replace(/\.$/,'')];day=m[2];precision='partial';}
-      if(kind===5){day=m[1];month=MONTHS[m[2].toLowerCase().replace(/\.$/,'')];precision='partial';}
-      if(year)value=isoDay(year,month,day);else if(month&&day<=31)value=null;
-      if((!year&&month&&day>0&&day<=31)||value){const line=s.slice(s.lastIndexOf('\n',m.index-1)+1,s.indexOf('\n',m.index)>-1?s.indexOf('\n',m.index):s.length).slice(0,350);
-        matches.push({value,raw:m[0],precision,offset:m.index,context:line.trim().slice(0,250)});
-      }
-      if(m.index===r.lastIndex)r.lastIndex++;
-    }});
-    const out=[];const seen=new Set();for(const x of matches.sort((a,b)=>a.offset-b.offset||((b.value?1:0)-(a.value?1:0)))){
-      const k=`${x.offset}:${x.raw}`;if(seen.has(k))continue;seen.add(k);out.push(x);
+
+  const trimmed = value => String(value ?? '').replace(/\r\n?/g, '\n').trim();
+  const technicalLine = /^\s*(?:ACHTUNG!!\s*Diese E-Mail erreicht Sie von einem Absender außerhalb|This email originated from outside|External sender warning|CAUTION:\s*external email|Diese E-Mail kann vertrauliche Informationen|This e-mail and any attachments are confidential|Click here to unsubscribe|Abmelden vom Newsletter|_{15,}$)/i;
+  const serverLine = /^\s*(?:x-[\w-]+\s*:|(?:received|dkim-signature|authentication-results|return-path|content-transfer-encoding|diagnostic-code|remote-mta|reporting-mta|final-recipient|original-recipient|message-id)\s*:)/i;
+
+  function cleanText(source) {
+    const lines = trimmed(source).replace(/\u0000|[\u200b\ufeff]/g, '').split('\n');
+    const keep = [];
+    let dropped = 0;
+    for (const line of lines) {
+      if (technicalLine.test(line) || serverLine.test(line)) dropped++;
+      else keep.push(line.trimEnd());
     }
-    return out.slice(0,35);
+    return { text: keep.join('\n').replace(/\n{4,}/g, '\n\n\n').trim(), removed_lines: dropped };
   }
-  function detectEventDate(title,body){
-    const text=`${title||''}\n${body||''}`;const candidates=candidateDates(text);
-    // Dates are never promoted from generic document headers; only nearby action language is considered.
-    const relevant=candidates.filter(c=>/\b(?:closed|opened|arrived|docked|departed|started|starts?|starting|begins?|began|occurred|happened|arrested|detained|seized|attacked|sank|collided|introduced|reintroduced|reinstated|enforced|effective|took place|geschlossen|gesperrt|eröffnet|begann|beginnt|begonnen|festgenommen|verhaftet|eingeführt|wieder eingeführt|beschlagnahmt|ereignete|explodierte|angriff|übernommen)\b/i.test(c.context.slice(Math.max(0,c.context.indexOf(c.raw)-95),Math.min(c.context.length,c.context.indexOf(c.raw)+c.raw.length+95))));
-    const full=[...new Set(relevant.filter(c=>c.value).map(c=>c.value))];
-    if(full.length===1)return dateObj(full[0],'known','kontextuelle Datumerkennung (ungeprüft)',relevant.find(c=>c.value===full[0]).context,{review_required:true,candidates});
-    if(full.length>1)return dateObj(null,'ambiguous','mehrere mögliche Ereignisdaten',null,{review_required:true,candidates});
-    if(relevant.some(c=>!c.value))return dateObj(null,'partial','Tag/Monat ohne sichere Jahreszuordnung',null,{review_required:true,precision:'partial',candidates});
-    return dateObj(null,candidates.length?'unverified':'unknown',candidates.length?'Datumsangaben vorhanden, Ereignisbezug unklar':'',null,{review_required:candidates.length>0,candidates});
+
+  function recordType(src, title, text) {
+    if (src.record_kind === 'technical_exclusion' || src.exclusion_reason) return 'technical_exclusion';
+    if (src.record_kind === 'document_context' || /^(?:document_preamble|preamble|scan_needed)$/.test(src.extraction_method || src.type || '')) {
+      return 'document_context';
+    }
+    if (!text || (/^(?:#{1,6}\s+)?(?:inhalt(?:sverzeichnis)?|contents|table of contents|impressum|disclaimer|methodik|methodology|how to use|hinweise zur (?:verwendung|nutzung)|(?:technische )?anleitung)\b/i.test(title)
+      && !src.explicit_event)) return 'document_context';
+    return 'report_candidate';
   }
-  function detectPublished(text, filename=''){
-    const first=String(text||'').slice(0,1200);
-    const lines=first.split('\n').slice(0,12);
-    const context=lines.filter(x=>/\b(?:ausgabe|edition|issue|veröffentlicht|published|freitag|montag|dienstag|mittwoch|donnerstag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(x));
-    const dates=context.flatMap(x=>candidateDates(x)).filter(x=>x.value);
-    const unique=[...new Set(dates.map(x=>x.value))];
-    if(unique.length===1)return dateObj(unique[0],'known','Publikationskopf',dates[0].context,{review_required:true,candidates:dates});
-    const nameDates=candidateDates(filename).filter(x=>x.value);
-    return dateObj(null,unique.length>1?'ambiguous':'unknown',nameDates.length?'Datumsangabe nur im Dateinamen; nicht als Publikationsdatum übernommen':'',null,{review_required:!!nameDates.length,candidates:[...dates,...nameDates]});
+
+  function normalizeInput(src) {
+    const original_title = String(src.original_title ?? src.title ?? '');
+    const original_text = String(src.original_text ?? src.text ?? '');
+    const title = trimmed(src.title).replace(/\n/g, ' ').slice(0, 500) || '[OHNE ÜBERSCHRIFT]';
+    const cleaning = cleanText(src.text ?? original_text);
+    const text = cleaning.text;
+    const record_kind = recordType(src, title, text);
+    const source = provenance(src, text);
+    const entities = {
+      vessel: String(src.vessel || ''), imo: String(src.imo || ''), mmsi: String(src.mmsi || ''),
+      region: String(src.region || ''), vessel_type: String(src.vessel_type || ''), sanctions_status: String(src.sanctions_status || '')
+    };
+    const topical = record_kind === 'report_candidate' ? relevance(title, text, entities) : { topics: [], signals: [], level: 'excluded' };
+    const eventArgs = { basis: src.event_basis || 'Explizites Ereignisfeld' };
+    const sent_date = parseDate(src.sent_raw || src.reported_at, { basis: src.report_basis || 'Versanddatum' });
+    const report_date = src.report_date
+      ? parseDate(src.report_date, { basis: src.report_basis || 'Quell-/Meldungsdatum' })
+      : sent_date;
+    const received_date = parseDate(src.received_raw || src.received_at, { basis: 'Empfangsdatum' });
+    const event_date = src.event_date
+      ? parseDate(src.event_date, eventArgs)
+      : record_kind === 'report_candidate' ? detectEventDate(title, text) : dateObj();
+    const publication_date = src.published_date
+      ? parseDate(src.published_date, { basis: src.published_basis || 'Publikationsfeld der Quelle' })
+      : detectPublished(text, src.filename);
+    if (src.published_review) publication_date.review_required = true;
+    if (src.published_evidence) publication_date.evidence = src.published_evidence;
+    const update_date = src.updated_date ? parseDate(src.updated_date, { basis: 'Aktualisierungsfeld der Quelle' }) : detectUpdated(text);
+    const identity = JSON.stringify([src.filename || '', src.page || '', src.section || '', original_title, original_text,
+      src.message_id || '', src.source_identifier || '', event_date.value, source.original_urls, update_date.raw]);
+    const technical_quality = {
+      text_available: Boolean(text), link_available: Boolean(source.original_source),
+      date_review_required: event_date.review_required, excluded: record_kind === 'technical_exclusion',
+      charset_fallback: Boolean(src.charset_fallback)
+    };
+
+    return {
+      schema: SCHEMA, id: 'wl_' + hash(identity) + hash(identity, 0x85ebca6b), title, text, original_title, original_text,
+      original_language: ['de', 'en', 'gemischt', 'unbestimmt'].includes(src.language)
+        ? src.language : detectLanguage(title + '\n' + text),
+      source_name: source.original_source?.name || source.asserted_publisher || (!src.mail_sender && !src.aggregator ? src.source_name : null) || null,
+      source_file: src.filename || null, source_type: src.type || 'text', record_kind, source_page: src.page || null,
+      source_page_end: src.page_end || null, source_section: src.section || null, extraction_method: src.extraction_method || null,
+      parent_file: src.parent_file || null, urls: [...new Set(source.links.map(link => link.url))], original_urls: source.original_urls,
+      event_date, report_date, publication_date, update_date, sent_date, received_date,
+      import_date: parseDate(src.imported_at, { basis: 'Lokaler Importzeitpunkt' }),
+      export_date: parseDate(src.exported_at, { basis: 'Exportmetadatum' }),
+      reported_at: sent_date.timestamp, received_at: received_date.timestamp, entities,
+      is_update: Boolean(src.is_update || update_date.value),
+      source_quality: {
+        source_type: source.original_source?.type || 'unknown', provenance: source.source_assignment,
+        technical_quality, verification: 'unverified', assessment_method: 'local_heuristic'
+      },
+      provenance: source, relevance: topical, topics: topical.topics,
+      translation_de: { title: null, text: null, status: 'pending', method: null, reviewed: false },
+      review: [...(src.warnings || []), ...(cleaning.removed_lines ? ['Technische Zeilen im Originalbestand erhalten.'] : []),
+        ...(source.source_assignment === 'ambiguous' ? ['Mehrere mögliche Originalquellen: Zuordnung prüfen.'] : []),
+        ...(text ? [] : ['Kein auslesbarer Nachrichtentext'])],
+      exclusion_reason: src.exclusion_reason || (record_kind === 'document_context' ? 'document_context' : null),
+      policy: 'local_only_review_before_reuse', original_message_id: src.message_id || null,
+      original_hash: hash(identity), edit_history: [], status: 'ungeprüfter Rohdatenhinweis'
+    };
   }
-  function classify(text){let t=String(text||'');const groups=[['GNSS / Navigation',/\b(?:gnss|gps|jamming|spoofing|navtex|navwarn|ecd[iy]s|navigation|seefahrtswarnung)\b/i],['Maritime Sicherheit',/\b(?:navy|warship|frigate|corvette|military|drohne|drone|marine|sanctions|sabotage|hybrid|espionage|spionage|küstenwache|coast guard)\b/i],['Häfen / Logistik',/\b(?:port|harbour|hafen|container|terminal|freight|reederei|shipping|shipyard|werft|logistik)\b/i],['Energie / Offshore',/\b(?:pipeline|subsea|offshore|windfarm|lng|tanker|kabel|cable|oil|gas)\b/i]];return groups.filter(x=>x[1].test(t)).map(x=>x[0]);}
-  function normalizeInput(src){
-    const title=trimmed(src.title||'').replace(/\n/g,' ').slice(0,500)||'[OHNE ÜBERSCHRIFT]';
-    const cleaning=cleanText(src.text||'');const content=cleaning.text;
-    const reportValue=src.report_date&&/^\d{4}-\d{2}-\d{2}$/.test(src.report_date)?src.report_date:(src.reported_at&&dateFromIsoInstant(src.reported_at));
-    const report=reportValue?dateObj(reportValue,'known',src.report_basis||'Nachrichten-Zeitstempel',src.reported_raw||'',{review_required:false}):dateObj();
-    const event=detectEventDate(title,content);
-    const published=src.published_date&&/^\d{4}-\d{2}-\d{2}$/.test(src.published_date)?dateObj(src.published_date,'known',src.published_basis||'Quellendatum',src.published_evidence||'',{review_required:!!src.published_review}):detectPublished(content,src.filename);
-    const url=[...new Set([...(src.urls||[]),...getUrls(content)])].slice(0,60);
-    const identity=[src.filename||'',src.page||'',title,content].join('|');
-    return { schema:SCHEMA,id:'wl_'+hash(identity), title, text:content,original_language:detectLanguage(title+' '+content),source_name:src.source_name||null, source_file:src.filename||null,source_type:src.type||'text',record_kind:src.type==='document_preamble'||src.extraction_method==='document_preamble'?'document_context':'report_candidate',source_page:src.page||null,source_page_end:src.page_end||null,source_section:src.section||null,extraction_method:src.extraction_method||null,parent_file:src.parent_file||null, urls:url,
-      event_date:event,report_date:report,reported_at:src.reported_at||null,received_at:src.received_at||null, publication_date:published,
-      translation_de:{title:null,text:null,status:'pending',method:null,reviewed:false}, topics:classify(title+'\n'+content), review: [...(src.warnings||[]),...(cleaning.removed_lines?[`Entfernte technische Warn-/Trennzeilen: ${cleaning.removed_lines}`]:[]),...(content?'':['Kein auslesbarer Nachrichtentext'])], policy:'local_only_review_before_reuse',original_message_id:src.message_id||null,original_hash:hash(identity),status:'ungeprüfter Rohdatenhinweis' };
+
+  function restoreRecord(record, meta = {}) {
+    const copy = { ...record };
+    for (const key of ['event_date', 'report_date', 'publication_date', 'update_date', 'sent_date', 'received_date', 'import_date', 'export_date']) {
+      const field = record[key];
+      if (!field?.value) continue;
+      const verified = parseDate(field.value);
+      copy[key] = verified.value ? { ...field, value: verified.value } : dateObj(null, 'invalid', field.basis, field.evidence, {
+        raw: field.raw || field.value, review_required: true, candidates: field.candidates || []
+      });
+    }
+    if (!copy.export_date?.value && meta.exported_at) copy.export_date = parseDate(meta.exported_at, { basis: 'Exportmetadatum' });
+    if (meta.imported_at) copy.import_date = parseDate(meta.imported_at, { basis: 'Lokaler Importzeitpunkt' });
+    return {
+      ...copy,
+      original_title: copy.original_title ?? copy.title, original_text: copy.original_text ?? copy.text,
+      review: Array.isArray(copy.review) ? copy.review : [], topics: Array.isArray(copy.topics) ? copy.topics : [],
+      original_urls: Array.isArray(copy.original_urls) ? copy.original_urls : copy.urls || [],
+      urls: (Array.isArray(copy.urls) ? copy.urls : []).filter(evidence.validUrl),
+      edit_history: Array.isArray(copy.edit_history) ? copy.edit_history : []
+    };
   }
-  function mergeIdenticals(items){const seen=new Map(),out=[];let duplicates=0;for(const it of items){let k=hash([it.title.toLowerCase(),it.text.replace(/\s+/g,' ').toLowerCase()].join('|'));if(seen.has(k)){duplicates++;const prev=seen.get(k);prev.review.push(`Identische Importkopie erkannt: ${it.source_file||'manuell'}`);prev.duplicate_sources=[...(prev.duplicate_sources||[]),{filename:it.source_file,page:it.source_page,report_date:it.report_date?.value||null}];continue;}seen.set(k,it);out.push(it);}return {items:out,duplicates};}
+
+  function makeBundle(items, generated_at) {
+    return { schema: BUNDLE_SCHEMA, core_version: VERSION, generated_at: generated_at || null, ai_used: false, items };
+  }
   function dateLabel(d,kind){return d&&d.value?d.value:UNKNOWN[kind]||'[DATUM NICHT ERMITTELT]';}
   function languageGroup(item){return item?.original_language==='de'?'de':item?.original_language==='en'?'en':'other';}
   function groupedItems(items){const buckets={de:[],en:[],other:[]};for(const x of items||[])buckets[languageGroup(x)].push(x);return buckets;}
@@ -119,7 +166,7 @@
         `Originalsprache: ${x.original_language||'unbestimmt'}`,
         `Themen: ${(x.topics||[]).join(', ')||'[NICHT ZUGEORDNET]'}`,
         `Link(s): ${(x.urls||[]).join(' | ')||'[KEIN LINK ENTHALTEN]'}`,
-        `Datensatztyp: ${x.record_kind==='document_context'?'Dokumentkontext (KEINE Ereignismeldung)':'Meldungskandidat'}`,
+        `Datensatztyp: ${x.record_kind==='document_context'?'Dokumentkontext':x.record_kind==='technical_exclusion'?'Technisch ausgeschlossen':'Meldungskandidat'}`,
          `Bearbeitungsstatus: ${x.status||'ungeprüft'}`);
       if(translated){lines.push(`Übersetzungsstatus: ${tr.reviewed?'manuell geprüft':'ungeprüft (externes dienstliches Übersetzungsprogramm)'}`,`Zugehöriges englisches Original: ${x.id} (Abschnitt B)`);}
       else if(languageGroup(x)==='en')lines.push(`Deutsche Fassung: ${tr.text?.trim()||tr.title?.trim()?'vorhanden · siehe Abschnitt A':'[NICHT VORHANDEN]'}`);
@@ -212,5 +259,7 @@
     return lines.join('\n');
   }
   function splitManual(t){const s=trimmed(t);if(!s)return [];const parts=s.split(/\n\s*---\s*\n|\n\s*={4,}\s*\n/g).map(x=>x.trim()).filter(Boolean);return parts.map(p=>{const l=p.split('\n');return {title:l[0].slice(0,500),text:l.slice(1).join('\n')||l[0]};});}
-  return {SCHEMA,UNKNOWN,isoDay,dayFromRFC,hash,cleanText,getUrls,candidateDates,detectEventDate,detectPublished,normalizeInput,mergeIdenticals,asText,asMarkdown,splitManual,dateObj,groupedItems,languageGroup};
+  return { VERSION, SCHEMA, BUNDLE_SCHEMA, UNKNOWN, ...dates, ...evidence, hash, cleanText,
+    normalizeInput, restoreRecord, makeBundle, mergeIdenticals: clusterRecords, asText, asMarkdown, splitManual,
+    groupedItems, languageGroup };
 });
