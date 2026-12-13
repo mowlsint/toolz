@@ -15,7 +15,8 @@
       source_page:it.source_page||null,source_page_end:it.source_page_end||null,
       source_section:it.source_section||null,record_kind:it.record_kind||'message_candidate',
       event_date:clone(it.event_date||{}),report_date:clone(it.report_date||{}),
-      publication_date:clone(it.publication_date||{})}];
+      publication_date:clone(it.publication_date||{}),provenance:clone(it.provenance||{}),
+      original_urls:clone(it.original_urls||it.urls||[])}];
   const noTranslation = it => !(it.translation_de?.text?.trim()||it.translation_de?.title?.trim());
   function resetEvent(it,reason) {
     const prior=clone(it.event_date||{});
@@ -40,6 +41,8 @@
       next.urls=C.getUrls(text);
       next.provenance=C.provenance({ forwarded_by:input.provenance?.forwarded_by, mail_sender:input.provenance?.mail_sender,
         transport:input.provenance?.transport, aggregator:input.provenance?.aggregators?.[0] },text);
+      next.original_urls=next.provenance.original_urls;
+      next.source_name=next.provenance.original_source?.name||null;
       next.edit_history=[...(next.edit_history||[]),{action:'split',source_ids:[input.id]}];
       if(index===1)next.title=(input.title||'Meldung')+' (Teil 2 – Titel prüfen)';
       next.source_section=[input.source_section,`Manuelle Teilung ${index+1}/2`].filter(Boolean).join(' · ');
@@ -76,6 +79,10 @@
     next.text=[a.text,b.text].filter(Boolean).join('\n\n');
     next.edit_history=[...(a.edit_history||[]),...(b.edit_history||[]),{action:'merge',source_ids:[a.id,b.id]}];
     next.urls=[...new Set([...(a.urls||[]),...(b.urls||[])])];
+    next.original_urls=[...new Set([...(a.original_urls||a.urls||[]),...(b.original_urls||b.urls||[])])];
+    next.provenance=C.provenance({urls:next.original_urls,
+      forwarded_by:[...(a.provenance?.forwarded_by||[]),...(b.provenance?.forwarded_by||[])]},next.text);
+    next.source_name=next.provenance.original_source?.name||(a.source_name===b.source_name?a.source_name:null);
     next.topics=[...new Set([...(a.topics||[]),...(b.topics||[])])];
     next.source_origins=[...origins(a),...origins(b)];
     next.derived_from_ids=[...new Set([...(a.derived_from_ids||[]),a.id,...(b.derived_from_ids||[]),b.id])];
