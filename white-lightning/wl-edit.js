@@ -37,6 +37,10 @@
       const next=clone(input);
       next.id=newId(stamp+'|'+index);
       next.text=text;
+      next.urls=C.getUrls(text);
+      next.provenance=C.provenance({ forwarded_by:input.provenance?.forwarded_by, mail_sender:input.provenance?.mail_sender,
+        transport:input.provenance?.transport, aggregator:input.provenance?.aggregators?.[0] },text);
+      next.edit_history=[...(next.edit_history||[]),{action:'split',source_ids:[input.id]}];
       if(index===1)next.title=(input.title||'Meldung')+' (Teil 2 – Titel prüfen)';
       next.source_section=[input.source_section,`Manuelle Teilung ${index+1}/2`].filter(Boolean).join(' · ');
       next.source_origins=common;
@@ -70,6 +74,7 @@
     const next=clone(a);
     next.id=newId('merge|'+a.id+'|'+b.id);
     next.text=[a.text,b.text].filter(Boolean).join('\n\n');
+    next.edit_history=[...(a.edit_history||[]),...(b.edit_history||[]),{action:'merge',source_ids:[a.id,b.id]}];
     next.urls=[...new Set([...(a.urls||[]),...(b.urls||[])])];
     next.topics=[...new Set([...(a.topics||[]),...(b.topics||[])])];
     next.source_origins=[...origins(a),...origins(b)];
