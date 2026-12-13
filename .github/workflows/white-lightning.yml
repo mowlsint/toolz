@@ -1,0 +1,20 @@
+name: White Lightning and Moonshine tests
+on:
+  pull_request:
+    paths:
+      - 'white-lightning/**'
+      - 'moonshine/**'
+      - 'docs/check-guides.cjs'
+      - '.github/workflows/white-lightning.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node white-lightning/sync-core.mjs check
+      - run: node --test white-lightning/tests/*.cjs moonshine/tests/test.cjs docs/check-guides.cjs
